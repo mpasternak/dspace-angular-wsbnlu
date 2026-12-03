@@ -5,7 +5,7 @@ html {
 
 body {
     overflow-x: hidden;
-    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif !important;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif !important;
 }
 
 // Sticky Footer
@@ -358,22 +358,22 @@ ul.dso-edit-menu-dropdown>li .nav-item.nav-link {
         outline-width: 2px !important;
     }
     &.btn-primary {
-        background-color: #343E63;
-        border-color: #343E63;
+        background-color: #0B335C;
+        border-color: #0B335C;
         color: white !important;
         &:hover {
-            background-color: lighten(#343E63, 10%);
-            border-color: lighten(#343E63, 10%);
+            background-color: lighten(#0B335C, 10%);
+            border-color: lighten(#0B335C, 10%);
             color: white !important;
         }
     }
     &.btn-info {
-        background-color: #343E63;
-        border-color: #343E63;
+        background-color: #0B335C;
+        border-color: #0B335C;
         color: white !important;
         &:hover {
-            background-color: lighten(#343E63, 10%);
-            border-color: lighten(#343E63, 10%);
+            background-color: lighten(#0B335C, 10%);
+            border-color: lighten(#0B335C, 10%);
             color: white !important;
         }
     }
@@ -447,25 +447,25 @@ ul.dso-edit-menu-dropdown>li .nav-item.nav-link {
     }
 
     &.btn-primary:focus, &.btn-outline-primary:focus {
-        outline-color: #343E63;
+        outline-color: #0B335C;
     }
 
     &.btn-outline-primary {
-        color: #343E63;
-        border-color: #343E63;
+        color: #0B335C;
+        border-color: #0B335C;
         &:hover {
-            background-color: #343E63;
-            border-color: #343E63;
+            background-color: #0B335C;
+            border-color: #0B335C;
             color: white;
         }
     }
 
     &.btn-outline-info {
-        color: #343E63;
-        border-color: #343E63;
+        color: #0B335C;
+        border-color: #0B335C;
         &:hover {
-            background-color: #343E63;
-            border-color: #343E63;
+            background-color: #0B335C;
+            border-color: #0B335C;
             color: white;
         }
     }
@@ -593,7 +593,7 @@ ngb-tooltip-window {
 
 .link-contrast {
   // Rules for accessibility to meet minimum contrast and have an identifiable link between other texts
-  color: #343E63;
+  color: #0B335C;
   // We use underline to discern link from text as we can't make color lighter on a white bg
   text-decoration: underline;
 }
@@ -602,7 +602,7 @@ ngb-tooltip-window {
 a {
   position: relative;
   text-decoration: none;
-  color: #343E63 !important;
+  color: #0B335C !important;
   transition: color 0.15s ease-in-out;
 
   &::after {
@@ -612,17 +612,17 @@ a {
     height: 1px;
     bottom: -2px;
     left: 0;
-    background-color: #343E63;
+    background-color: #0B335C;
     transition: width 0.15s ease-in-out, background-color 0.15s ease-in-out;
   }
 
   &:hover {
-    color: #81BBF8 !important;
+    color: #8C6A3B !important;
     text-decoration: none;
 
     &::after {
       width: 100%;
-      background-color: #00bfff;
+      background-color: #B68E55;
     }
   }
 
@@ -659,5 +659,5 @@ a {
 
 // Fix for footer background color - ensure exact color value
 .bottom-footer {
-  background-color: #343E63 !important;
+  background-color: #0B335C !important;
 }

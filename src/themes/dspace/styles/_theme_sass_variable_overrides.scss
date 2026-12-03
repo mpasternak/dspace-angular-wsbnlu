@@ -12,10 +12,10 @@
 
 /*** FONT FAMILIES ***/
 
-// Be Vietnam Pro font from Google Fonts
+// Outfit (księga znaku Akademii WSB-NLU), hostowany lokalnie
 // Font import is in src/styles/_bootstrap_variables.scss
 
-$font-family-sans-serif: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+$font-family-sans-serif: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 
 
 /*** SEMANTIC COLOR SCHEME ***/
@@ -46,10 +46,10 @@ $font-family-sans-serif: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, "S
 //$cyan:    #17a2b8 !default;
 
 // Override semantic colors here
-$primary:   #343E63;  // WSB-NLU dark blue
+$primary:   #0B335C;  // Akademia WSB-NLU: kolor główny (księga znaku)
 $secondary: #495057;  // As Bootstrap $gray-700
 $success:   #92c642;  // Lime
-$info:      #343E63;  // WSB-NLU dark blue
+$info:      #0B335C;  // Akademia WSB-NLU: kolor główny (księga znaku)
 $warning:   #ec9433;  // Orange
 $danger:    #cf4444;  // Red
 $light:     #f8f9fa;  // As Bootstrap $gray-100
@@ -65,9 +65,9 @@ $min-contrast-ratio: 2.06 !default;
 
 $body-color: #343a40;       // As Bootstrap $gray-800
 
-$link-color: #343E63;       // Dark blue
+$link-color: #0B335C;       // Dark blue
 $link-decoration: none;
-$link-hover-color: #81BBF8;       // Light blue on hover
+$link-hover-color: #8C6A3B;       // Akademia WSB-NLU: złoty, przyciemniony do kontrastu AA
 $link-hover-decoration: none;
 
 $table-accent-bg: #f8f9fa;  // As Bootstrap $gray-100
@@ -78,8 +78,8 @@ $navbar-dark-color: #fff;
 
 /*** CUSTOM DSPACE VARIABLES ***/
 
-$ds-home-news-link-color: #D2FC93;
+$ds-home-news-link-color: #B68E55;  // Akademia WSB-NLU: złoty
 $ds-header-navbar-border-bottom-color: transparent;
 
-$ds-breadcrumb-link-color: #154E66 !default;
+$ds-breadcrumb-link-color: #0B335C !default;
 $ds-breadcrumb-link-active-color: #040D11 !default;

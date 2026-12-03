@@ -2002,9 +2002,9 @@
 
   "footer.wsbnlu.library": "Library",
 
-  "footer.wsbnlu.join": "Join WSB-NLU",
+  "footer.wsbnlu.join": "Join WSB-NLU Academy",
 
-  "footer.wsbnlu.name": "WSB University (WSB NLU) in Nowy Sącz",
+  "footer.wsbnlu.name": "WSB-NLU Academy in Nowy Sącz",
 
   "footer.wsbnlu.address-line1": "ul. Grunwaldzka 17, 33-300 Nowy Sącz",
 
@@ -2250,7 +2250,7 @@
 
   "home.header.title": "Institutional Repository",
 
-  "home.header.subtitle": "The Repository of Wyższa Szkoła Biznesu – National-Louis University in Nowy Sącz",
+  "home.header.subtitle": "The Repository of WSB-NLU Academy in Nowy Sącz",
 
   "info.accessibility-settings.breadcrumbs": "Accessibility settings",
 
@@ -2318,7 +2318,7 @@
 
   "info.cookies.breadcrumbs": "Cookie Policy",
 
-  "info.cookies.head": "WSB-NLU Repository Cookie Policy",
+  "info.cookies.head": "WSB-NLU Academy Repository Cookie Policy",
 
   "info.cookies.title": "Cookie Policy",
 
@@ -3504,7 +3504,7 @@
 
   "menu.header.admin": "Management",
 
-  "menu.header.image.logo": "WSB-NLU Repository - logo",
+  "menu.header.image.logo": "WSB-NLU Academy – logo",
 
   "menu.header.admin.description": "Management menu",
 
@@ -4508,9 +4508,9 @@
 
   "repository.image.logo": "Repository logo",
 
-  "repository.title": "DSpace Repository",
+  "repository.title": "WSB-NLU Academy Repository",
 
-  "repository.title.prefix": "DSpace Repository :: ",
+  "repository.title.prefix": "WSB-NLU Academy Repository :: ",
 
   "resource-policies.add.button": "Add",
 

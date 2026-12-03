@@ -1,6 +1,6 @@
 {
-    "name": "DSpace",
-    "short_name": "DSpace",
+    "name": "Repozytorium Akademii WSB-NLU",
+    "short_name": "Repozytorium",
     "icons": [
         {
             "src": "android-chrome-192x192.png",
@@ -13,7 +13,7 @@
             "type": "image/png"
         }
     ],
-    "theme_color": "#091119",
-    "background_color": "#091119",
+    "theme_color": "#0B335C",
+    "background_color": "#0B335C",
     "display": "standalone"
 }

@@ -10,9 +10,31 @@
     background-position: center;
     background-repeat: no-repeat;
 
+    // Akademia WSB-NLU: granatowa nakładka na zdjęcie (kolor główny z księgi znaku)
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(11, 51, 92, 0.92) 0%, rgba(11, 51, 92, 0.75) 50%, rgba(11, 51, 92, 0.35) 100%);
+    }
+
     .container {
       position: relative;
-      text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    h1 {
+      font-weight: 600;
+      letter-spacing: -0.01em;
+
+      // złota kreska pod tytułem
+      &::after {
+        content: '';
+        display: block;
+        width: 4rem;
+        height: 4px;
+        margin-top: 0.75rem;
+        background-color: #B68E55;
+      }
     }
   }
 

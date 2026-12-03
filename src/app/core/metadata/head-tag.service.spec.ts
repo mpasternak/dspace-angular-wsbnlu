@@ -339,7 +339,7 @@ describe('HeadTagService', () => {
       tick();
       expect(meta.addTag).toHaveBeenCalledWith({
         name: 'citation_dissertation_institution',
-        content: 'Wyższa Szkoła Biznesu – National-Louis University w Nowym Sączu',
+        content: 'Akademia WSB-NLU w Nowym Sączu',
       });
       expect(meta.addTag).not.toHaveBeenCalledWith(jasmine.objectContaining({ name: 'citation_publisher' }));
     }));
@@ -355,7 +355,7 @@ describe('HeadTagService', () => {
       tick();
       expect(meta.addTag).toHaveBeenCalledWith({
         name: 'citation_dissertation_institution',
-        content: 'Nowy Sacz School of Business – National-Louis University',
+        content: 'WSB-NLU Academy in Nowy Sącz',
       });
     }));
 

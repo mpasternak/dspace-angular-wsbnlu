@@ -152,8 +152,8 @@ export class HeadTagService {
    * @private
    */
   private readonly DEFAULT_INSTITUTION_NAME = {
-    pl: 'Wyższa Szkoła Biznesu – National-Louis University w Nowym Sączu',
-    en: 'Nowy Sacz School of Business – National-Louis University',
+    pl: 'Akademia WSB-NLU w Nowym Sączu',
+    en: 'WSB-NLU Academy in Nowy Sącz',
   };
 
   /**
