@@ -57,6 +57,13 @@ export class CitationService {
       cslData.author = authors.map(author => this.parseAuthorName(author));
     }
 
+    // Editors (edited volumes often have editors and no authors; CSL styles
+    // such as APA then put the editors in the author position with "(red.)")
+    const editors = this.getMetadataValues(metadata, ['dc.contributor.editor']);
+    if (editors.length > 0) {
+      cslData.editor = editors.map(editor => this.parseAuthorName(editor));
+    }
+
     // Date
     const dateIssued = this.getMetadataValue(metadata, 'dc.date.issued');
     if (dateIssued) {
@@ -273,8 +280,8 @@ export class CitationService {
       missingFields.push('Title');
     }
 
-    // Check for at least one author
-    const authors = this.getMetadataValues(item.metadata, ['dc.contributor.author', 'dc.creator']);
+    // Check for at least one author or editor (edited volumes have only editors)
+    const authors = this.getMetadataValues(item.metadata, ['dc.contributor.author', 'dc.creator', 'dc.contributor.editor']);
     if (authors.length === 0) {
       missingFields.push('Author(s)');
     }
