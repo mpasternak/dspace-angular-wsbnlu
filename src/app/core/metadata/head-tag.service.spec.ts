@@ -46,6 +46,7 @@ import {
 import { getMockTranslateService } from '../testing/translate.service.mock';
 import { createPaginatedList } from '../testing/utils.test';
 import {
+  createFailedRemoteDataObject$,
   createSuccessfulRemoteDataObject,
   createSuccessfulRemoteDataObject$,
 } from '../utilities/remote-data.utils';
