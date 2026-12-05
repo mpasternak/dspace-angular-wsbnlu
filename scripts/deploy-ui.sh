@@ -17,6 +17,7 @@
 #   DEPLOY_STAGE     staging dir, relative to the remote user's home      [deploy-ui-dist]
 #   CHECK_URL        page fetched after reload (an item page is ideal)    [none = skip check]
 #   CHECK_GREP       extended regex that must appear in CHECK_URL's HTML  [none]
+#   NODE_OPTIONS     Node options for the build             [--max-old-space-size=8192]
 #   CHECK_TIMEOUT    seconds to wait for CHECK_URL to pass                [120]
 #
 # Options:
@@ -111,6 +112,9 @@ fi
 
 # --- 2. Build --------------------------------------------------------------------------
 if [ "$BUILD" = 1 ]; then
+  # The production build needs more than Node's default heap (~4 GB) and runs out
+  # of memory without this. Upstream sets 4096 only in its Dockerfile and CI.
+  export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=8192}"
   [ "$NPM_CI" = 1 ] && run npm ci
   run npm run build:prod
 fi
