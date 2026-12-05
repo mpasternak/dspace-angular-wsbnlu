@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import {
-  ExperimentalPendingTasks,
+  PendingTasks,
   Inject,
   Injectable,
   Renderer2,
@@ -16,6 +16,14 @@ import {
   NavigationEnd,
   Router,
 } from '@angular/router';
+import {
+  APP_CONFIG,
+  AppConfig,
+} from '@dspace/config/app-config.interface';
+import {
+  hasValue,
+  isNotEmpty,
+} from '@dspace/shared/utils/empty.util';
 import {
   createSelector,
   select,
@@ -40,16 +48,6 @@ import {
   timeout,
 } from 'rxjs/operators';
 
-import {
-  APP_CONFIG,
-  AppConfig,
-} from '../../../config/app-config.interface';
-import { getBitstreamDownloadRoute } from '../../app-routing-paths';
-import {
-  hasValue,
-  isNotEmpty,
-} from '../../shared/empty.util';
-import { followLink } from '../../shared/utils/follow-link-config.model';
 import { DSONameService } from '../breadcrumbs/dso-name.service';
 import { coreSelector } from '../core.selectors';
 import { CoreState } from '../core-state.model';
@@ -59,6 +57,7 @@ import { FindListOptions } from '../data/find-list-options.model';
 import { PaginatedList } from '../data/paginated-list.model';
 import { RemoteData } from '../data/remote-data';
 import { RootDataService } from '../data/root-data.service';
+import { getBitstreamDownloadRoute } from '../router/utils/dso-route.utils';
 import { HardRedirectService } from '../services/hard-redirect.service';
 import { LinkHeadService } from '../services/link-head.service';
 import { Bitstream } from '../shared/bitstream.model';
@@ -67,6 +66,7 @@ import { BitstreamFormat } from '../shared/bitstream-format.model';
 import { Bundle } from '../shared/bundle.model';
 import { Collection } from '../shared/collection.model';
 import { DSpaceObject } from '../shared/dspace-object.model';
+import { followLink } from '../shared/follow-link-config.model';
 import { Item } from '../shared/item.model';
 import {
   getFirstCompletedRemoteData,
@@ -182,7 +182,7 @@ export class HeadTagService {
     protected structuredDataService: StructuredDataService,
     protected rendererFactory: RendererFactory2,
     @Inject(DOCUMENT) protected document: Document,
-    protected pendingTasks: ExperimentalPendingTasks,
+    protected pendingTasks: PendingTasks,
   ) {
     this.renderer = this.rendererFactory.createRenderer(null, null);
   }
@@ -237,6 +237,8 @@ export class HeadTagService {
 
   protected setDSOMetaTags(): void {
 
+    this.setNoIndexTag();
+
     this.setTitleTag();
     this.setDescriptionTag();
 
@@ -267,6 +269,15 @@ export class HeadTagService {
     this.setCitationFirstPageTag();
     this.setCitationLastPageTag();
 
+  }
+
+  /**
+   * Add <meta name="robots" content="noindex">  to the <head> if non-discoverable item
+   */
+  protected setNoIndexTag(): void {
+    if (this.currentObject.value instanceof Item && this.currentObject.value.isDiscoverable === false) {
+      this.addMetaTag('robots', 'noindex');
+    }
   }
 
   /**
@@ -377,7 +388,7 @@ export class HeadTagService {
    */
   protected setCitationAbstractUrlTag(): void {
     if (this.currentObject.value instanceof Item) {
-      const url = new URLCombiner(this.hardRedirectService.getCurrentOrigin(), this.router.url).toString();
+      const url = new URLCombiner(this.hardRedirectService.getBaseUrl(), this.router.url).toString();
       this.addMetaTag('citation_abstract_html_url', url);
     }
   }
@@ -514,7 +525,7 @@ export class HeadTagService {
         // Use the found link to set the <meta> tag
         this.addMetaTag(
           'citation_pdf_url',
-          new URLCombiner(this.hardRedirectService.getCurrentOrigin(), link).toString(),
+          new URLCombiner(this.hardRedirectService.getBaseUrl(), link).toString(),
         );
       });
     }
@@ -698,7 +709,7 @@ export class HeadTagService {
     // Get the current URL without query parameters
     const urlWithoutParams = this.router.url.split('?')[0];
     // Combine with the current origin to create the full canonical URL
-    const canonicalUrl = new URLCombiner(this.hardRedirectService.getCurrentOrigin(), urlWithoutParams).toString();
+    const canonicalUrl = new URLCombiner(this.hardRedirectService.getBaseUrl(), urlWithoutParams).toString();
     // Add the canonical link tag
     this.linkHeadService.addTag({
       rel: 'canonical',
@@ -715,7 +726,7 @@ export class HeadTagService {
       return;
     }
 
-    const currentUrl = new URLCombiner(this.hardRedirectService.getCurrentOrigin(), this.router.url.split('?')[0]).toString();
+    const currentUrl = new URLCombiner(this.hardRedirectService.getBaseUrl(), this.router.url.split('?')[0]).toString();
     let jsonLd = '';
 
     if (this.currentObject.value instanceof Item) {
@@ -725,7 +736,7 @@ export class HeadTagService {
       let thumbnailUrl: string;
       if (item._links?.thumbnail?.href) {
         const href = item._links.thumbnail.href;
-        thumbnailUrl = href.startsWith('http') ? href : new URLCombiner(this.hardRedirectService.getCurrentOrigin(), href).toString();
+        thumbnailUrl = href.startsWith('http') ? href : new URLCombiner(this.hardRedirectService.getBaseUrl(), href).toString();
       }
 
       // Generate JSON-LD without PDF URL. Google Scholar uses citation_* meta tags

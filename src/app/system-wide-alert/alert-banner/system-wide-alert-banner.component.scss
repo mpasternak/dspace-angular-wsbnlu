@@ -4,3 +4,8 @@
   min-height: 0;
   contain: layout;
 }
+
+:host ::ng-deep .alert em {
+  font-style: italic !important;
+  font-weight: normal !important;
+}

@@ -3,15 +3,13 @@ import {
   Pipe,
   PipeTransform,
 } from '@angular/core';
+import { LocaleService } from '@dspace/core/locale/locale.service';
+import { isEmpty } from '@dspace/shared/utils/empty.util';
 import { TranslateService } from '@ngx-translate/core';
-
-import { LocaleService } from '../../core/locale/locale.service';
-import { isEmpty } from '../empty.util';
 
 
 @Pipe({
   name: 'dsShortNumber',
-  standalone: true,
 })
 export class ShortNumberPipe implements PipeTransform {
 

@@ -16,7 +16,7 @@ import {
 
 import { Item } from '../../../core/shared/item.model';
 import { BtnDisabledDirective } from '../../../shared/btn-disabled.directive';
-import { NotificationsService } from '../../../shared/notifications/notifications.service';
+import { NotificationsService } from '@dspace/core/notification-system/notifications.service';
 import {
   CitationFormat,
   CitationService,

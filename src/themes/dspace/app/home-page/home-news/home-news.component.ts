@@ -1,5 +1,7 @@
+import { AsyncPipe } from '@angular/common';
 import { Component } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
+import { MarkdownViewerComponent } from 'src/app/shared/markdown-viewer/markdown-viewer.component';
 
 import { HomeNewsComponent as BaseComponent } from '../../../../../app/home-page/home-news/home-news.component';
 
@@ -7,8 +9,9 @@ import { HomeNewsComponent as BaseComponent } from '../../../../../app/home-page
   selector: 'ds-themed-home-news',
   styleUrls: ['./home-news.component.scss'],
   templateUrl: './home-news.component.html',
-  standalone: true,
   imports: [
+    AsyncPipe,
+    MarkdownViewerComponent,
     TranslateModule,
   ],
 })
@@ -16,6 +19,4 @@ import { HomeNewsComponent as BaseComponent } from '../../../../../app/home-page
 /**
  * Component to render the news section on the home page
  */
-export class HomeNewsComponent extends BaseComponent {
-}
-
+export class HomeNewsComponent extends BaseComponent {}
