@@ -62,6 +62,23 @@ Alternately you can set the following environment variables. If any of these are
   DSPACE_REST_NAMESPACE=/server
 ```
 
+## Retrying REST requests after HTTP 429 (Too Many Requests)
+If a rate limiter or bot protection in front of the REST API answers with HTTP 429, the UI retries GET, HEAD and OPTIONS requests to the REST API. It waits as long as the `Retry-After` header says (seconds, or a date like `Sat, 05 Dec 2026 12:00:05 GMT`), or 1, 2, 4... seconds if the header is missing or has another format, and shows a notification while it waits. Other requests are not retried.
+
+```yaml
+rateLimitRetry:
+  enabled: true        # set to false to turn retrying off
+  maxRetries: 3        # retries of a single request
+  maxWaitSeconds: 20   # a longer Retry-After makes the request fail at once
+  totalWaitSeconds: 30 # total wait of a single request, over all its retries
+```
+
+All limits apply to each request on its own. When a page sends requests one after another (e.g. a request that needs the response of an earlier one), their waits add up.
+
+During server-side rendering each request is retried at most once, after a wait of at most 1 second, so a busy REST API does not hold up the response for long.
+
+Note that the rate limiter must answer with status 429 (some, like Apache's mod_evasive, return 403 by default). If the UI and the REST API are on different origins, the 429 response also needs CORS headers, and `Retry-After` must be listed in `Access-Control-Expose-Headers`. Otherwise the browser cannot read the status or the header.
+
 ## Environment variable naming convention
 
 Settings can be set using the following convention for naming the environment variables:

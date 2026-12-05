@@ -209,6 +209,24 @@ describe('requestReducer', () => {
     expect(newState[id1].lastUpdated).toBe(timeStamp);
   });
 
+  it('should mark requests that failed with 429 stale, in response to a RESET_TIMESTAMPS action', () => {
+    const state = Object.assign({}, testInitState, {
+      [id1]: Object.assign({}, testInitState[id1], {
+        state: RequestEntryState.Error,
+        response: { timeCompleted: 10, statusCode: 429 },
+      }),
+      [id2]: Object.assign({}, testInitState[id2], {
+        state: RequestEntryState.Error,
+        response: { timeCompleted: 10, statusCode: 500 },
+      }),
+    });
+    const newState = requestReducer(state, new ResetResponseTimestampsAction(1000));
+
+    expect(newState[id1].state).toEqual(RequestEntryState.ErrorStale);
+    expect(newState[id1].response.timeCompleted).toBe(1000);
+    expect(newState[id2].state).toEqual(RequestEntryState.Error);
+  });
+
   it('should remove the correct request, in response to a REMOVE action', () => {
     const state = testInitState;
 

@@ -63,6 +63,7 @@ import {
   models,
   provideCore,
 } from './core/provide-core';
+import { RateLimitInterceptor } from './core/rate-limit/rate-limit.interceptor';
 import { ClientCookieService } from './core/services/client-cookie.service';
 import { ListableModule } from './core/shared/listable.module';
 import { XsrfInterceptor } from './core/xsrf/xsrf.interceptor';
@@ -129,6 +130,13 @@ export const commonAppConfig: ApplicationConfig = {
       useClass: DSpaceRouterStateSerializer,
     },
     ClientCookieService,
+    // register RateLimitInterceptor as HttpInterceptor. It must come first, so that every retry
+    // goes through the interceptors below again and gets fresh headers.
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: RateLimitInterceptor,
+      multi: true,
+    },
     // register AuthInterceptor as HttpInterceptor
     {
       provide: HTTP_INTERCEPTORS,

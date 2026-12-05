@@ -4366,6 +4366,14 @@
 
   "suggestion.type.openaire": "OpenAIRE",
 
+  "rate-limit.retry.title": "The server is busy",
+
+  "rate-limit.retry.content": "Too many requests were sent to the server. Retrying shortly…",
+
+  "rate-limit.failed.title": "The server is busy",
+
+  "rate-limit.failed.content": "The server is still receiving too many requests, so part of this page could not be loaded. Please try again in a few minutes.",
+
   "register-email.title": "New user registration",
 
   "register-page.create-profile.header": "Create Profile",

@@ -455,6 +455,13 @@ export const environment: BuildConfig = {
     isVisible: false,
   },
 
+  rateLimitRetry: {
+    enabled: true,
+    maxRetries: 3,
+    maxWaitSeconds: 20,
+    totalWaitSeconds: 30,
+  },
+
   // Leaflet tile providers and other configurable attributes
   geospatialMapViewer: {
     spatialMetadataFields: [

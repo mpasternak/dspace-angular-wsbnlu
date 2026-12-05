@@ -192,7 +192,10 @@ function expireRequest(storeState: RequestState, action: RequestStaleAction): Re
 }
 
 /**
- * Reset the timeCompleted property of all responses
+ * Reset the timeCompleted property of all responses.
+ * This happens when the state from server-side rendering is rehydrated in the browser.
+ * Requests that failed with 429 (Too Many Requests) are also marked stale, because that error
+ * is temporary: the browser should request them again instead of showing the error.
  *
  * @param storeState
  *    the current state of the store
@@ -204,6 +207,8 @@ function expireRequest(storeState: RequestState, action: RequestStaleAction): Re
 function resetResponseTimestamps(storeState: RequestState, action: ResetResponseTimestampsAction): RequestState {
   const newState = Object.create(null);
   Object.keys(storeState).forEach((key) => {
+    const tooManyRequests = storeState[key].state === RequestEntryState.Error
+      && storeState[key].response?.statusCode === 429;
     newState[key] = Object.assign({}, storeState[key],
       {
         response: Object.assign({}, storeState[key].response, {
@@ -211,6 +216,7 @@ function resetResponseTimestamps(storeState: RequestState, action: ResetResponse
         }),
         lastUpdated: action.payload,
       },
+      tooManyRequests ? { state: RequestEntryState.ErrorStale } : {},
     );
   });
   return newState;
