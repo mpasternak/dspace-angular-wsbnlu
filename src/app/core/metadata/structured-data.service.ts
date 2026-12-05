@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-
 import { hasValue } from '@dspace/shared/utils/empty.util';
+
 import { Collection } from '../shared/collection.model';
 import { Item } from '../shared/item.model';
 

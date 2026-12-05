@@ -10,7 +10,6 @@ import { CookiesComponent } from './cookies.component';
   selector: 'ds-cookies',
   styleUrls: [],
   templateUrl: '../../shared/theme-support/themed.component.html',
-  standalone: true,
   imports: [
     CookiesComponent,
   ],

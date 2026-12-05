@@ -8,6 +8,7 @@ import {
   OnInit,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NotificationsService } from '@dspace/core/notification-system/notifications.service';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import {
   TranslateModule,
@@ -16,7 +17,6 @@ import {
 
 import { Item } from '../../../core/shared/item.model';
 import { BtnDisabledDirective } from '../../../shared/btn-disabled.directive';
-import { NotificationsService } from '@dspace/core/notification-system/notifications.service';
 import {
   CitationFormat,
   CitationService,
@@ -26,7 +26,6 @@ import {
   selector: 'ds-citation-export-modal',
   templateUrl: './citation-export-modal.component.html',
   styleUrls: ['./citation-export-modal.component.scss'],
-  standalone: true,
   imports: [
     AsyncPipe,
     BtnDisabledDirective,

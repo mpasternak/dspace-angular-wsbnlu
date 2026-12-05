@@ -6,7 +6,6 @@ import { TranslateModule } from '@ngx-translate/core';
   selector: 'ds-cookies-content',
   templateUrl: './cookies-content.component.html',
   styleUrls: ['./cookies-content.component.scss'],
-  standalone: true,
   imports: [
     RouterLink,
     TranslateModule,

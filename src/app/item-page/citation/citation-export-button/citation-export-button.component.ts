@@ -13,7 +13,6 @@ import { CitationExportModalComponent } from '../citation-export-modal/citation-
   selector: 'ds-citation-export-button',
   templateUrl: './citation-export-button.component.html',
   styleUrls: ['./citation-export-button.component.scss'],
-  standalone: true,
   imports: [
     CommonModule,
     TranslateModule,

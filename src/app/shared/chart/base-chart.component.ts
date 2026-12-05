@@ -24,7 +24,6 @@ Chart.register(...registerables);
     </div>
   `,
   styleUrls: ['./base-chart.component.scss'],
-  standalone: true,
 })
 export class BaseChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() data: any;

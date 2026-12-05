@@ -6,7 +6,6 @@ import { CookiesContentComponent } from './cookies-content/cookies-content.compo
   selector: 'ds-base-cookies',
   templateUrl: './cookies.component.html',
   styleUrls: ['./cookies.component.scss'],
-  standalone: true,
   imports: [
     CookiesContentComponent,
   ],
