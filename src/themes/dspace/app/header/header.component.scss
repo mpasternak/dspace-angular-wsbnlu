@@ -7,6 +7,8 @@
     }
 
     background-color: var(--ds-header-bg);
+    // Akademia WSB-NLU: złoty akcent pod nagłówkiem
+    border-bottom: 3px solid #B68E55;
 
     &-container {
       min-height: var(--ds-header-height);
@@ -15,6 +17,12 @@
 
   img#header-logo {
     height: var(--ds-header-logo-height);
+    width: auto;
+
+    // Akademia WSB-NLU: logo poziome jest szersze niż dawne drzewko; na telefonie mniejsze
+    @include media-breakpoint-down(sm) {
+      height: 32px;
+    }
   }
 
   button#navbar-toggler {
