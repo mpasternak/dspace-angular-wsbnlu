@@ -21,3 +21,11 @@
     font-size: 1.1rem
   }
 }
+
+// Akademia WSB-NLU: plakietki z liczbą pozycji (drzewo zbiorów, listy zbiorów
+// i kolekcji, przeglądanie, fasety) w granacie Akademii zamiast bg-secondary.
+// Kolor secondary w Bootstrapie zostaje bez zmian (przyciski, inne plakietki).
+.badge.rounded-pill.bg-secondary {
+  background-color: #0B335C !important;
+  color: #fff !important;
+}
