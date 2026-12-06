@@ -80,7 +80,9 @@ export class TopLevelCommunityListComponent extends BaseComponent implements OnI
   }
 
   tileStyle(community: Community, index: number): CommunityTileStyle {
-    return COMMUNITY_TILE_STYLES[community.handle] ?? {
+    // handle to dc.identifier.uri, np. http://hdl.handle.net/11199/12 — klucz mapy to końcówka
+    const handle = community.handle?.match(/(\d+\/\d+)\/?$/)?.[1];
+    return COMMUNITY_TILE_STYLES[handle] ?? {
       icon: DEFAULT_ICON,
       color: PALETTE[index % PALETTE.length],
     };

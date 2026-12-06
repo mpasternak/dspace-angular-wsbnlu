@@ -33,13 +33,18 @@ h2 {
   padding: 24px;
   overflow: hidden;
   border-radius: 6px;
-  color: #fff;
+  // globalne style linków WSB-NLU mają kolor z !important i animowane podkreślenie
+  color: #fff !important;
   text-decoration: none;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 
+  &::after {
+    display: none;
+  }
+
   &:hover,
   &:focus-visible {
-    color: inherit;
+    color: #fff !important;
     text-decoration: none;
     transform: translateY(-2px);
     box-shadow: 0 10px 24px rgba(11, 51, 92, 0.25);
@@ -76,13 +81,13 @@ h2 {
 .tile-blue { background: #1F5A96; }
 .tile-deep { background: #0E1D34; }
 
-.tile-gold {
+.tile.tile-gold {
   background: #B68E55;
-  color: #0E1D34;
 
+  &,
   &:hover,
   &:focus-visible {
-    color: #0E1D34;
+    color: #0E1D34 !important;
   }
 }
 

@@ -7,8 +7,21 @@
     }
 
     background-color: var(--ds-header-bg);
-    // Akademia WSB-NLU: złoty akcent pod nagłówkiem
-    border-bottom: 3px solid #B68E55;
+    // Akademia WSB-NLU: złoty akcent pod nagłówkiem. Pseudo-element zamiast border-bottom,
+    // bo białe tło pozycji menu (wysokość 100%) zasłaniało obramowanie.
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 1;
+      height: 3px;
+      background: #B68E55;
+      pointer-events: none;
+    }
 
     &-container {
       min-height: var(--ds-header-height);

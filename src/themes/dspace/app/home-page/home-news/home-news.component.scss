@@ -109,7 +109,7 @@ $grey: #EAEAEA;
   margin-top: 1.5rem;
 }
 
-// Tablet i telefon: zdjęcie nad kartą, karta na całą szerokość
+// Tablet i telefon: karta z wyszukiwarką na całą szerokość, zdjęcie pod nią
 @include media-breakpoint-down(lg) {
   .hero {
     min-height: 0;
@@ -119,12 +119,13 @@ $grey: #EAEAEA;
     position: static;
     width: 100%;
     height: 220px;
+    margin-top: 16px;
   }
 
   .hero-card {
     width: auto;
     min-height: 0;
-    margin: -40px 16px 0;
+    margin: 0;
     padding: 32px 24px;
 
     h1 {
