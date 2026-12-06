@@ -3,7 +3,6 @@ import {
   Pipe,
   PipeTransform,
 } from '@angular/core';
-import { LocaleService } from '@dspace/core/locale/locale.service';
 import { isEmpty } from '@dspace/shared/utils/empty.util';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -14,7 +13,6 @@ import { TranslateService } from '@ngx-translate/core';
 export class ShortNumberPipe implements PipeTransform {
 
   constructor(
-    @Optional() private localeService: LocaleService,
     @Optional() private translateService: TranslateService,
   ) {}
 
@@ -53,14 +51,10 @@ export class ShortNumberPipe implements PipeTransform {
   }
 
   private getAbbreviations(): any {
-    // Get the current language from LocaleService or TranslateService
-    let currentLang = null;
-
-    if (this.localeService) {
-      currentLang = this.localeService.getCurrentLanguageCode();
-    } else if (this.translateService) {
-      currentLang = this.translateService.currentLang || this.translateService.defaultLang;
-    }
+    // Bieżący język z TranslateService (synchronicznie). LocaleService.getCurrentLanguageCode()
+    // zwraca Observable, a nie napis: wywołanie toLowerCase() na nim wysypywało pipe
+    // i plakietki z liczbami przy fasetach zostawały puste.
+    const currentLang: string = this.translateService?.currentLang || this.translateService?.defaultLang;
 
     // Check if current language is Polish
     if (currentLang && currentLang.toLowerCase().startsWith('pl')) {
