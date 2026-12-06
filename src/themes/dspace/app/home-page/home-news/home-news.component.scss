@@ -1,59 +1,140 @@
+// Akademia WSB-NLU: baner jak na stronie głównej uczelni — jasna karta z tytułem
+// i wyszukiwarką, obok zdjęcie (propozycja 2 z 05.12.2026).
+$navy: #0B335C;
+$grey: #EAEAEA;
+
 :host {
   display: block;
+}
 
-  div.background-image-container {
-    color: white;
-    position: relative;
-    font-weight: 600;
-    background-image: url('/assets/background.jpg');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+.akademia-hero {
+  padding: 1.5rem 0 0.5rem;
+}
 
-    // Akademia WSB-NLU: granatowa nakładka na zdjęcie (kolor główny z księgi znaku)
-    &::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, rgba(11, 51, 92, 0.92) 0%, rgba(11, 51, 92, 0.75) 50%, rgba(11, 51, 92, 0.35) 100%);
-    }
+.hero {
+  position: relative;
+  min-height: 500px;
+}
 
-    .container {
-      position: relative;
-    }
+.hero-photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 64%;
+  height: 100%;
+  border-radius: 8px;
+  // zdjęcie poglądowe ze strony uczelni — docelowe od działu marketingu
+  background: url('/assets/dspace/images/akademia/baner-tymczasowy.jpg') center / cover no-repeat;
+}
 
-    h1 {
-      font-weight: 600;
-      letter-spacing: -0.01em;
+.hero-card {
+  position: relative;
+  z-index: 1;
+  width: 46%;
+  margin-top: 28px;
+  min-height: 444px;
+  padding: 64px 56px;
+  background: $grey;
+  border-radius: 8px;
 
-      // złota kreska pod tytułem
-      &::after {
-        content: '';
-        display: block;
-        width: 4rem;
-        height: 4px;
-        margin-top: 0.75rem;
-        background-color: #B68E55;
-      }
-    }
+  h1 {
+    margin: 0;
+    color: $navy;
+    font-weight: 700;
+    font-size: 3.1rem;
+    line-height: 1.12;
   }
 
-  .home-news-content {
-    background-color: transparent;
-  }
-
-  a {
-    color: var(--ds-home-news-link-color);
-
-    &:hover {
-      color: var(--ds-home-news-link-hover-color);
-    }
+  .eyebrow {
+    margin: 22px 0 10px;
+    color: $navy;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 
   .lead {
-    font-size: 1.25rem;
-    font-weight: 400;
+    color: #3C5470;
+    font-size: 1.1rem;
+    font-weight: 500;
   }
 }
 
+.hero-search {
+  display: flex;
+  margin-top: 28px;
+  background: #fff;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(6, 20, 40, 0.18);
 
+  i {
+    align-self: center;
+    padding: 0 6px 0 22px;
+    color: #6B7A89;
+    font-size: 1.1rem;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 54px;
+    padding: 0 14px;
+    border: 0;
+    outline: none;
+    color: $navy;
+    font-size: 1.05rem;
+  }
+
+  button {
+    padding: 0 30px;
+    border: 0;
+    background: $navy;
+    color: #fff;
+    font-weight: 700;
+
+    &:hover,
+    &:focus-visible {
+      background: #072441;
+    }
+  }
+
+  &:focus-within {
+    outline: 3px solid #B68E55;
+    outline-offset: 2px;
+  }
+}
+
+.home-news-metadata {
+  margin-top: 1.5rem;
+}
+
+// Tablet i telefon: zdjęcie nad kartą, karta na całą szerokość
+@include media-breakpoint-down(lg) {
+  .hero {
+    min-height: 0;
+  }
+
+  .hero-photo {
+    position: static;
+    width: 100%;
+    height: 220px;
+  }
+
+  .hero-card {
+    width: auto;
+    min-height: 0;
+    margin: -40px 16px 0;
+    padding: 32px 24px;
+
+    h1 {
+      font-size: 2.1rem;
+    }
+  }
+}
+
+@include media-breakpoint-down(sm) {
+  .hero-search button {
+    padding: 0 18px;
+  }
+}

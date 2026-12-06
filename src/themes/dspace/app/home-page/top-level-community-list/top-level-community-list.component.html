@@ -1,0 +1,28 @@
+<ng-container *ngVar="(communitiesRD$ | async) as communitiesRD">
+  @if (communitiesRD?.hasSucceeded) {
+    <section class="akademia-tiles">
+      <h2>{{ 'home.top-level-communities.head' | translate }}</h2>
+      <p class="lead">{{ 'home.top-level-communities.help' | translate }}</p>
+      <ul class="tiles">
+        @for (community of communitiesRD.payload.page; track community.id; let i = $index) {
+          @let style = tileStyle(community, i);
+          <li>
+            <a class="tile" [class]="'tile-' + style.color" [routerLink]="['/communities', community.id]">
+              <i class="fas {{ style.icon }}" aria-hidden="true"></i>
+              @if (community.archivedItemsCount >= 0) {
+                <span class="count">{{ formatCount(community.archivedItemsCount) }}</span>
+              }
+              <span class="name">{{ tileName(community, translate.currentLang) }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  @if (communitiesRD?.hasFailed) {
+    <ds-error message="{{ 'error.top-level-communities' | translate }}"></ds-error>
+  }
+  @if (communitiesRD?.isLoading) {
+    <ds-loading message="{{ 'loading.top-level-communities' | translate }}"></ds-loading>
+  }
+</ng-container>

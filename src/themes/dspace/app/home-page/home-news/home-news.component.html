@@ -1,21 +1,24 @@
-<div class="background-image-container mt-ncs">
+<section class="akademia-hero">
   <div class="container">
-    <div class="home-news-content py-4 px-2 py-sm-5 px-sm-0 mt-0 mb-4">
-      @if (homeNewsMetadataValue$ | async; as homeNewsMetadataValue) {
-        <div class="container">
-          <div class="jumbotron jumbotron-fluid">
-            <ds-markdown-viewer [value]="homeNewsMetadataValue"></ds-markdown-viewer>
-          </div>
-        </div>
-      }
-      @else {
-        <div class="d-flex flex-wrap">
-          <div>
-            <h1 class="display-3">{{ 'home.header.title' | translate }}</h1>
-            <p class="lead">{{ 'home.header.subtitle' | translate }}</p>
-          </div>
-        </div>
-      }
+    <div class="hero">
+      <div class="hero-card">
+        <h1>{{ 'home.akademia.hero.title' | translate }}</h1>
+        <div class="eyebrow">{{ 'home.akademia.hero.eyebrow' | translate }}</div>
+        <p class="lead">{{ 'home.akademia.hero.subtitle' | translate }}</p>
+        <form class="hero-search" role="search" (ngSubmit)="search()">
+          <i class="fas fa-search" aria-hidden="true"></i>
+          <input type="search" name="query" [(ngModel)]="query"
+                 [attr.aria-label]="'home.akademia.hero.search.label' | translate"
+                 [placeholder]="'home.akademia.hero.search.placeholder' | translate">
+          <button type="submit">{{ 'home.akademia.hero.search.button' | translate }}</button>
+        </form>
+      </div>
+      <div class="hero-photo" role="img" [attr.aria-label]="'home.akademia.hero.photo.alt' | translate"></div>
     </div>
+    @if (homeNewsMetadataValue$ | async; as homeNewsMetadataValue) {
+      <div class="home-news-metadata">
+        <ds-markdown-viewer [value]="homeNewsMetadataValue"></ds-markdown-viewer>
+      </div>
+    }
   </div>
-</div>
+</section>

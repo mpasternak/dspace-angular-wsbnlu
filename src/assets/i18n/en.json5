@@ -2412,6 +2412,20 @@
 
   "home.header.subtitle": "The Repository of Wyższa Szkoła Biznesu – National-Louis University in Nowy Sącz",
 
+  "home.akademia.hero.title": "Institutional Repository",
+
+  "home.akademia.hero.eyebrow": "WSB-NLU Academy",
+
+  "home.akademia.hero.subtitle": "Research publications, journals and theses of the Academy.",
+
+  "home.akademia.hero.search.placeholder": "Search publications, authors, titles…",
+
+  "home.akademia.hero.search.label": "Search the repository",
+
+  "home.akademia.hero.search.button": "Search",
+
+  "home.akademia.hero.photo.alt": "A student working on a publication",
+
   "info.accessibility-settings.breadcrumbs": "Accessibility settings",
 
   "info.accessibility-settings.cookie-warning": "Saving the accessibility settings is currently not possible. Either log in to save the settings in user data, or accept the 'Accessibility Settings' cookie using the 'Cookie Settings' menu at the bottom of the page. Once the cookie has been accepted, you can reload the page to remove this message.",

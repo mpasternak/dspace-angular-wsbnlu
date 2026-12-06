@@ -775,6 +775,20 @@
   "home.top-level-communities.help": "Wybierz zbiór, którego kolekcje chcesz przeglądać",
   "home.header.title": "Repozytorium Instytucjonalne",
   "home.header.subtitle": "Wyższej Szkoły Biznesu - National Louis University z siedzibą w Nowym Sączu",
+
+  "home.akademia.hero.title": "Repozytorium Instytucjonalne",
+
+  "home.akademia.hero.eyebrow": "Akademia WSB-NLU",
+
+  "home.akademia.hero.subtitle": "Publikacje naukowe, czasopisma i prace dyplomowe Akademii.",
+
+  "home.akademia.hero.search.placeholder": "Szukaj publikacji, autorów, tytułów…",
+
+  "home.akademia.hero.search.label": "Przeszukaj repozytorium",
+
+  "home.akademia.hero.search.button": "Szukaj",
+
+  "home.akademia.hero.photo.alt": "Student przy pracy nad publikacją",
   "info.end-user-agreement.accept": "Przeczytałem/am i akceptuję umowę użytkownika",
   "info.end-user-agreement.accept.error": "Błąd wystąpił podczas akceptowania umowy użytkownika",
   "info.end-user-agreement.accept.success": "Udało się zaktualizować umowę użytkownika",
