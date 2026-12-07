@@ -10,6 +10,9 @@ import { FileDownloadLinkComponent } from './file-download-link.component';
 
 @Component({
   selector: 'ds-file-download-link',
+  // ThemedComponent projects DOM nodes created outside Angular, which hydration
+  // cannot serialize (NG0503); this subtree is rendered on the client instead.
+  host: { ngSkipHydration: 'true' },
   templateUrl: '../theme-support/themed.component.html',
 })
 export class ThemedFileDownloadLinkComponent extends ThemedComponent<FileDownloadLinkComponent> {

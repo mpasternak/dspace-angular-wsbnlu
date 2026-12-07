@@ -11,6 +11,10 @@ import {
   mergeApplicationConfig,
   TransferState,
 } from '@angular/core';
+import {
+  provideClientHydration,
+  withNoHttpTransferCache,
+} from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideServerRendering } from '@angular/ssr';
 import { AuthService } from '@dspace/core/auth/auth.service';
@@ -73,6 +77,9 @@ export const serverAppConfig: ApplicationConfig = mergeApplicationConfig({
     provideHttpClient(withInterceptorsFromDi()),
     provideAnimations(),
     provideServerRendering(),
+    // The server must annotate the HTML (ngh attributes, __nghData__),
+    // otherwise the browser cannot hydrate it and renders the page again.
+    provideClientHydration(withNoHttpTransferCache()),
     importProvidersFrom(
       StoreModule.forFeature('core', coreReducers, storeModuleConfig as StoreConfig<CoreState, Action>),
       EffectsModule.forFeature(coreEffects),
