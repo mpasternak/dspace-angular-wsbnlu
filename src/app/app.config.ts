@@ -24,6 +24,7 @@ import { ClientCookieService } from '@dspace/core/cookies/client-cookie.service'
 import { DspaceRestInterceptor } from '@dspace/core/dspace-rest/dspace-rest.interceptor';
 import { LocaleInterceptor } from '@dspace/core/locale/locale.interceptor';
 import { LogInterceptor } from '@dspace/core/log/log.interceptor';
+import { PagePrefetchInterceptor } from '@dspace/core/page-prefetch/page-prefetch.interceptor';
 import { DSpaceRouterStateSerializer } from '@dspace/core/ngrx/dspace-router-state-serializer';
 import {
   models,
@@ -126,6 +127,13 @@ export const commonAppConfig: ApplicationConfig = {
       useClass: DSpaceRouterStateSerializer,
     },
     ClientCookieService,
+    // Page endpoint prototype: answers a page's REST requests from one response. Registered
+    // first, so that the requests it answers skip the other interceptors and the network.
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: PagePrefetchInterceptor,
+      multi: true,
+    },
     // register AuthInterceptor as HttpInterceptor
     {
       provide: HTTP_INTERCEPTORS,
