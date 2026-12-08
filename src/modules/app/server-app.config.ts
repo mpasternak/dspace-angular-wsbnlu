@@ -1,4 +1,7 @@
-import { XhrFactory } from '@angular/common';
+import {
+  DOCUMENT,
+  XhrFactory,
+} from '@angular/common';
 import {
   HTTP_INTERCEPTORS,
   provideHttpClient,
@@ -9,7 +12,6 @@ import {
   ApplicationConfig,
   importProvidersFrom,
   mergeApplicationConfig,
-  TransferState,
 } from '@angular/core';
 import {
   provideClientHydration,
@@ -68,8 +70,8 @@ import { SubmissionService } from '../../app/submission/submission.service';
 import { TranslateServerLoader } from '../../ngx-translate-loaders/translate-server.loader';
 import { ServerInitService } from './server-init.service';
 
-export function createTranslateLoader(transferState: TransferState) {
-  return new TranslateServerLoader(transferState, 'dist/server/assets/i18n/', '.json');
+export function createTranslateLoader(document: Document) {
+  return new TranslateServerLoader(document, 'dist/server/assets/i18n/', '.json', 'assets/i18n/');
 }
 
 export const serverAppConfig: ApplicationConfig = mergeApplicationConfig({
@@ -88,7 +90,7 @@ export const serverAppConfig: ApplicationConfig = mergeApplicationConfig({
       loader: {
         provide: TranslateLoader,
         useFactory: createTranslateLoader,
-        deps: [TransferState],
+        deps: [DOCUMENT],
       },
     }),
     ...ServerInitService.providers(),

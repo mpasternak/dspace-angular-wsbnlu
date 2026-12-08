@@ -16,7 +16,11 @@ import {
 
 /**
  * A TranslateLoader for ngx-translate to retrieve i18n messages from the TransferState, or download
- * them if they're not available there
+ * them if they're not available there.
+ *
+ * The server of this version no longer puts the messages into the TransferState: the browser
+ * downloads the hashed language file (preloaded by a link the server adds to the page head, and
+ * cacheable across pages). Reading the TransferState is kept for servers that still provide it.
  */
 export class TranslateBrowserLoader implements TranslateLoader {
   constructor(

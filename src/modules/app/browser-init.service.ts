@@ -55,6 +55,7 @@ import {
   firstValueFrom,
   lastValueFrom,
   merge,
+  race,
   Subscription,
   timer,
 } from 'rxjs';
@@ -93,6 +94,11 @@ const METHODS_WITHOUT_SESSION_COOKIE: AuthMethodType[] = [
  * Upper limit for replaying server responses, in case the app doesn't become stable
  */
 const SERVER_RESPONSE_REPLAY_MAX_MS = 10000;
+
+/**
+ * Upper limit for waiting for the language file before the app renders anyway
+ */
+const TRANSLATIONS_MAX_WAIT_MS = 5000;
 
 /**
  * Performs client-side initialization.
@@ -170,6 +176,7 @@ export class BrowserInitService extends InitService {
       logStartupMessage(environment);
 
       this.initI18n();
+      const translationsReady = this.translationsReady();
       this.initAngulartics();
       this.initGoogleAnalytics();
       this.initMatomo();
@@ -181,6 +188,10 @@ export class BrowserInitService extends InitService {
 
       await lastValueFrom(this.authenticationReady$());
       this.menuProviderService.initPersistentMenus(false);
+
+      // Don't render (or hydrate the server DOM) before the messages are there, otherwise every
+      // translated text would be replaced by an empty string until the language file arrives.
+      await translationsReady;
 
       return true;
     };
@@ -243,6 +254,22 @@ export class BrowserInitService extends InitService {
       // outside of Angular's zone, otherwise the timer itself would keep the app from becoming stable
       timer(SERVER_RESPONSE_REPLAY_MAX_MS, new LeaveZoneScheduler(this.zone, asyncScheduler)),
     ).pipe(first()).subscribe(() => this.serverResponseReplay.stop());
+  }
+
+  /**
+   * Resolves once the language chosen in {@link initI18n} is loaded (or after
+   * {@link TRANSLATIONS_MAX_WAIT_MS}, so a failing download doesn't keep the app from starting).
+   * The server no longer puts the messages into the TransferState; it adds a preload link for
+   * the language file instead.
+   */
+  private translationsReady(): Promise<unknown> {
+    if (isNotEmpty(this.translate.getCurrentLang())) {
+      return Promise.resolve();
+    }
+    return firstValueFrom(race(
+      this.translate.onLangChange.pipe(first()),
+      timer(TRANSLATIONS_MAX_WAIT_MS),
+    ));
   }
 
   private trackAuthTokenExpiration(): void {
