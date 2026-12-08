@@ -30,7 +30,10 @@ import {
 import { ItemDataService } from '../../core/data/item-data.service';
 import { RemoteData } from '../../core/data/remote-data';
 import { Item } from '../../core/shared/item.model';
-import { MetadataValue } from '../../core/shared/metadata.models';
+import {
+  MetadataValue,
+  VIRTUAL_METADATA_PREFIX,
+} from '../../core/shared/metadata.models';
 import { Metadata } from '../../core/shared/metadata.utils';
 import { getFirstCompletedRemoteData } from '../../core/shared/operators';
 import { EntityIconDirective } from '../entity-icon/entity-icon.directive';
@@ -140,7 +143,9 @@ export class MetadataLinkViewComponent implements OnInit {
   private getMetadataView(metadataValue: MetadataValue): Observable<MetadataView> {
     const linksToFollow = [followLink('thumbnail')];
 
-    if (Metadata.hasValidAuthority(metadataValue.authority)) {
+    // A virtual value (metadata of a related item, "virtual::<relationship id>") has no item id in its
+    // authority: looking it up as an item only gets a 401/404 from the REST API.
+    if (Metadata.hasValidAuthority(metadataValue.authority) && !String(metadataValue.authority).startsWith(VIRTUAL_METADATA_PREFIX)) {
       return this.itemService.findById(metadataValue.authority, true, false, ...linksToFollow).pipe(
         getFirstCompletedRemoteData(),
         map((itemRD: RemoteData<Item>) => this.createMetadataView(itemRD, metadataValue)),

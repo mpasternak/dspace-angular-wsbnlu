@@ -140,6 +140,30 @@ describe('MetadataLinkViewComponent', () => {
 
   });
 
+  describe('Check metadata with a virtual authority', () => {
+    beforeEach(() => {
+      itemService.findById.calls.reset();
+      fixture = TestBed.createComponent(MetadataLinkViewComponent);
+      component = fixture.componentInstance;
+      component.metadata = Object.assign(new MetadataValue(), testMetadataValueWithAuthority, {
+        authority: 'virtual::1125',
+      });
+      fixture.detectChanges();
+    });
+
+    it('should not look the authority up as an item', () => {
+      expect(itemService.findById).not.toHaveBeenCalled();
+    });
+
+    it('should render the span element', () => {
+      const text = fixture.debugElement.query(By.css('[data-test="textWithoutIcon"]'));
+      const link = fixture.debugElement.query(By.css('[data-test="linkToAuthority"]'));
+
+      expect(text).toBeTruthy();
+      expect(link).toBeNull();
+    });
+  });
+
   describe('Check metadata with authority', () => {
     describe('when item is found with orcid', () => {
       beforeEach(() => {
