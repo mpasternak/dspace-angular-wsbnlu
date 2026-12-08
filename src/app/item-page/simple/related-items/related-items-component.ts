@@ -4,9 +4,13 @@ import {
   NgClass,
 } from '@angular/common';
 import {
+  afterNextRender,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   Inject,
+  inject,
+  Injector,
   Input,
   OnInit,
   PLATFORM_ID,
@@ -28,7 +32,6 @@ import { Observable } from 'rxjs';
 import { ThemedLoadingComponent } from '../../../shared/loading/themed-loading.component';
 import { MetadataFieldWrapperComponent } from '../../../shared/metadata-field-wrapper/metadata-field-wrapper.component';
 import { ListableObjectComponentLoaderComponent } from '../../../shared/object-collection/shared/listable-object/listable-object-component-loader.component';
-import { VarDirective } from '../../../shared/utils/var.directive';
 import { AbstractIncrementalListComponent } from '../abstract-incremental-list/abstract-incremental-list.component';
 
 @Component({
@@ -42,7 +45,6 @@ import { AbstractIncrementalListComponent } from '../abstract-incremental-list/a
     NgClass,
     ThemedLoadingComponent,
     TranslateModule,
-    VarDirective,
   ],
 })
 /**
@@ -91,6 +93,10 @@ export class RelatedItemsComponent extends AbstractIncrementalListComponent<Obse
    */
   fetchThumbnail: boolean;
 
+  protected cdr = inject(ChangeDetectorRef);
+
+  protected injector = inject(Injector);
+
   constructor(public relationshipService: RelationshipDataService,
               protected elementRef: ElementRef,
               @Inject(APP_CONFIG) protected appConfig: AppConfig,
@@ -101,11 +107,15 @@ export class RelatedItemsComponent extends AbstractIncrementalListComponent<Obse
   }
 
   ngOnInit(): void {
+    this.placeholderFontClass = 'hide-placeholder-text';
     if (isPlatformBrowser(this.platformId)) {
-      const width = this.elementRef.nativeElement.offsetWidth;
-      this.placeholderFontClass = setPlaceHolderAttributes(width);
-    } else {
-      this.placeholderFontClass = 'hide-placeholder-text';
+      const placeholderFontClass = setPlaceHolderAttributes(this.elementRef.nativeElement.offsetWidth);
+      // Apply it after the first render. Until then keep the class rendered on the server, so that a
+      // hydrated page starts from the same DOM (NgClass only removes classes it has added itself).
+      afterNextRender(() => {
+        this.placeholderFontClass = placeholderFontClass;
+        this.cdr.markForCheck();
+      }, { injector: this.injector });
     }
     super.ngOnInit();
   }

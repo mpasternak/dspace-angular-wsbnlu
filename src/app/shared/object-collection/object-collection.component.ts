@@ -4,11 +4,14 @@ import {
   NgClass,
 } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectorRef,
   Component,
   ElementRef,
   EventEmitter,
   Inject,
+  inject,
+  Injector,
   Input,
   OnInit,
   Output,
@@ -205,6 +208,8 @@ export class ObjectCollectionComponent implements OnInit {
    */
   placeholderFontClass: string;
 
+  protected injector = inject(Injector);
+
 
 
 
@@ -233,11 +238,15 @@ export class ObjectCollectionComponent implements OnInit {
         map((params) => isEmpty(params?.view) ? ViewMode.ListElement : params.view),
         distinctUntilChanged(),
       );
+    this.placeholderFontClass = 'hide-placeholder-text';
     if (isPlatformBrowser(this.platformId)) {
-      const width = this.elementRef.nativeElement.offsetWidth;
-      this.placeholderFontClass = setPlaceHolderAttributes(width);
-    } else {
-      this.placeholderFontClass = 'hide-placeholder-text';
+      const placeholderFontClass = setPlaceHolderAttributes(this.elementRef.nativeElement.offsetWidth);
+      // Apply it after the first render. Until then keep the class rendered on the server, so that a
+      // hydrated page starts from the same DOM (NgClass only removes classes it has added itself).
+      afterNextRender(() => {
+        this.placeholderFontClass = placeholderFontClass;
+        this.cdRef.markForCheck();
+      }, { injector: this.injector });
     }
   }
 
