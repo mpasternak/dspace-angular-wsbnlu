@@ -361,6 +361,18 @@ export class SearchComponent implements OnDestroy, OnInit {
   }
 
   /**
+   * Whether the page URL has query parameters (filters, query, page, sort...). With
+   * ssr.enableSearchComponent the server renders the results only for the default view of a
+   * page (no parameters): every filter combination and page is its own URL, and rendering
+   * all of them on the server lets crawlers that follow facet links multiply the server's work
+   * without limit. Those views are rendered in the browser, as without the setting.
+   */
+  private hasQueryParameters(): boolean {
+    const url = this.router.getCurrentNavigation()?.finalUrl ?? this.router.parseUrl(this.router.url);
+    return Object.keys(url?.queryParams ?? {}).length > 0;
+  }
+
+  /**
    * Listening to changes in the paginated search options
    * If something changes, update the search results
    *
@@ -368,7 +380,8 @@ export class SearchComponent implements OnDestroy, OnInit {
    * If something changes, update the list of scopes for the dropdown
    */
   ngOnInit(): void {
-    if (!this.renderOnServerSide && !environment.ssr.enableSearchComponent && isPlatformServer(this.platformId)) {
+    if (!this.renderOnServerSide && isPlatformServer(this.platformId)
+      && (!environment.ssr.enableSearchComponent || this.hasQueryParameters())) {
       this.subs.push(this.getSearchOptions().pipe(distinctUntilChanged()).subscribe((options) => {
         this.searchOptions$.next(options);
       }));
