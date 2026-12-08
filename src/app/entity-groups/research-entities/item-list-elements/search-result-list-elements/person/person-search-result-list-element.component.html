@@ -46,7 +46,7 @@
               class="item-list-job-title">
               @for (value of allMetadata(['person.jobTitle']); track value; let last = $last) {
                 <span>
-                  <span [dsMetadata]="value"><span [dsMetadata]="value"></span></span>
+                  <span [dsMetadata]="value"></span>
                 </span>
               }
             </span>
