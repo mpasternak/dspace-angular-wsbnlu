@@ -20,6 +20,7 @@ import {
 import { BuildConfig } from '@dspace/config/build-config.interface';
 import { CorrelationIdService } from '@dspace/core/correlation-id/correlation-id.service';
 import { ConfigurationDataService } from '@dspace/core/data/configuration-data.service';
+import { SystemWideAlertDataService } from '@dspace/core/data/system-wide-alert-data.service';
 import { LocaleService } from '@dspace/core/locale/locale.service';
 import { HeadTagService } from '@dspace/core/metadata/head-tag.service';
 import { HALEndpointService } from '@dspace/core/shared/hal-endpoint.service';
@@ -58,6 +59,15 @@ const CONFIG_PROPERTIES_FOR_BROWSER: string[] = [
 ];
 
 /**
+ * Configuration properties every server-side render requests, but only late: `submit.type-bind.field`
+ * is read by FormBuilderService, which is created (through the submission effects) when the router
+ * sets up the route injectors after the first navigation ends.
+ */
+const CONFIG_PROPERTIES_FOR_RENDER: string[] = [
+  'submit.type-bind.field',
+];
+
+/**
  * Performs server-side initialization.
  */
 @Injectable()
@@ -65,6 +75,7 @@ export class ServerInitService extends InitService {
 
   private readonly configurationDataService = inject(ConfigurationDataService);
   private readonly halService = inject(HALEndpointService);
+  private readonly systemWideAlertDataService = inject(SystemWideAlertDataService);
   constructor(
     protected store: Store<AppState>,
     protected correlationIdService: CorrelationIdService,
@@ -99,6 +110,7 @@ export class ServerInitService extends InitService {
       this.checkAuthenticationToken();
       this.saveAppConfigForCSR();
       this.saveAppState();
+      this.prefetchForRender();
       this.prefetchForBrowser();
       this.initCorrelationId();
 
@@ -138,6 +150,24 @@ export class ServerInitService extends InitService {
         return state;
       });
     }
+  }
+
+  /**
+   * Start requests every render makes, but only after the route has been resolved and rendered
+   * (~110 ms into an item page render), with the first wave of requests instead. They end up in the
+   * request cache, and the components asking for them later get the cached responses:
+   * - the active system-wide alert (the banner is part of every page);
+   * - the configuration properties in {@link CONFIG_PROPERTIES_FOR_RENDER}.
+   * @private
+   */
+  private prefetchForRender(): void {
+    this.systemWideAlertDataService.searchBy('active').pipe(
+      getFirstCompletedRemoteData(),
+    ).subscribe();
+    CONFIG_PROPERTIES_FOR_RENDER.forEach((property: string) =>
+      this.configurationDataService.findByPropertyName(property).pipe(
+        getFirstCompletedRemoteData(),
+      ).subscribe());
   }
 
   /**
