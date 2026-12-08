@@ -21,9 +21,10 @@ import { RemoteData } from '@dspace/core/data/remote-data';
 import { ConfigurationProperty } from '@dspace/core/shared/configuration-property.model';
 import { getFirstCompletedRemoteData } from '@dspace/core/shared/operators';
 import {
-  combineLatest,
   map,
   Observable,
+  of,
+  switchMap,
 } from 'rxjs';
 
 import { MenuItemType } from '../menu-item-type.model';
@@ -46,15 +47,15 @@ export class AuditOverviewMenuProvider extends AbstractMenuProvider {
   }
 
   public getSections(): Observable<PartialMenuSection[]> {
-    return combineLatest([
-      this.authorizationService.isAuthorized(FeatureID.AdministratorOf),
-      this.configurationDataService.findByPropertyName('audit.enabled').pipe(
-        getFirstCompletedRemoteData(),
-        map((response: RemoteData<ConfigurationProperty>) => {
-          return response.hasSucceeded ? (response.payload.values.length > 0 && response.payload.values[0] === 'true') : false;
-        }),
-      ),
-    ]).pipe(
+    // The configuration is read only for administrators: nobody else sees this entry
+    return this.authorizationService.isAuthorized(FeatureID.AdministratorOf).pipe(
+      switchMap((isSiteAdmin: boolean) => isSiteAdmin
+        ? this.configurationDataService.findByPropertyName('audit.enabled').pipe(
+          getFirstCompletedRemoteData(),
+          map((response: RemoteData<ConfigurationProperty>): [boolean, boolean] =>
+            [true, response.hasSucceeded ? (response.payload.values.length > 0 && response.payload.values[0] === 'true') : false]),
+        )
+        : of<[boolean, boolean]>([false, false])),
       map(([isSiteAdmin, isAuditEnabled]) => {
         return [
           {

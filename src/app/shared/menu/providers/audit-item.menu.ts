@@ -41,9 +41,14 @@ export class AuditLogsMenuProvider extends DSpaceObjectPageMenuProvider {
   }
 
   public getSectionsForContext(dso: DSpaceObject): Observable<PartialMenuSection[]> {
-    return this.configurationDataService.findByPropertyName('audit.enabled').pipe(
-      getFirstCompletedRemoteData(),
-      map((response: RemoteData<ConfigurationProperty>) =>  this.isPropertyEnabled(response)),
+    // The configuration is read only for administrators: nobody else sees this entry
+    return this.authorizationDataService.isAuthorized(FeatureID.AdministratorOf).pipe(
+      switchMap((isAdmin: boolean) => isAdmin
+        ? this.configurationDataService.findByPropertyName('audit.enabled').pipe(
+          getFirstCompletedRemoteData(),
+          map((response: RemoteData<ConfigurationProperty>) => this.isPropertyEnabled(response)),
+        )
+        : of(false)),
       switchMap((isAuditEnabled: boolean) => {
         if (isAuditEnabled) {
           return combineLatest([

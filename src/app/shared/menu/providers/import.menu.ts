@@ -15,10 +15,10 @@ import {
 } from '@dspace/core/data/processes/script-data.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import {
-  combineLatest as observableCombineLatest,
   map,
   Observable,
   of,
+  switchMap,
 } from 'rxjs';
 
 import { MenuItemType } from '../menu-item-type.model';
@@ -52,10 +52,13 @@ export class ImportMenuProvider extends AbstractExpandableMenuProvider {
   }
 
   public getSubSections(): Observable<PartialMenuSection[]> {
-    return observableCombineLatest([
-      this.authorizationService.isAuthorized(FeatureID.AdministratorOf),
-      this.scriptDataService.scriptWithNameExistsAndCanExecute(METADATA_IMPORT_SCRIPT_NAME),
-    ]).pipe(
+    // The script is looked up only for administrators: nobody else sees these entries
+    return this.authorizationService.isAuthorized(FeatureID.AdministratorOf).pipe(
+      switchMap((authorized: boolean) => authorized
+        ? this.scriptDataService.scriptWithNameExistsAndCanExecute(METADATA_IMPORT_SCRIPT_NAME).pipe(
+          map((exists: boolean): [boolean, boolean] => [true, exists]),
+        )
+        : of<[boolean, boolean]>([false, false])),
       map(([authorized, metadataImportScriptExists]) => {
         return [
           {

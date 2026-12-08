@@ -14,10 +14,13 @@ import { RemoteData } from '@dspace/core/data/remote-data';
 import { ConfigurationProperty } from '@dspace/core/shared/configuration-property.model';
 import { getFirstCompletedRemoteData } from '@dspace/core/shared/operators';
 import {
-  combineLatest as observableCombineLatest,
   Observable,
+  of,
 } from 'rxjs';
-import { map } from 'rxjs/operators';
+import {
+  map,
+  switchMap,
+} from 'rxjs/operators';
 
 import { LinkMenuItemModel } from '../menu-item/models/link.model';
 import { TextMenuItemModel } from '../menu-item/models/text.model';
@@ -38,13 +41,7 @@ export class CreateReportMenuProvider extends AbstractExpandableMenuProvider {
   }
 
   getSubSections(): Observable<PartialMenuSection[]> {
-    return observableCombineLatest([
-      this.configurationDataService.findByPropertyName('contentreport.enable').pipe(
-        getFirstCompletedRemoteData(),
-        map((res: RemoteData<ConfigurationProperty>) => res.hasSucceeded && res.payload && res.payload.values[0] === 'true'),
-      ),
-      this.authorizationService.isAuthorized(FeatureID.AdministratorOf),
-    ]).pipe(
+    return this.reportEnabledForAdmin().pipe(
       map(([reportEnabled, isSiteAdmin]: [boolean, boolean]) => {
         return [
           /* Collections Report */
@@ -71,14 +68,24 @@ export class CreateReportMenuProvider extends AbstractExpandableMenuProvider {
       }));
   }
 
+  /**
+   * [report enabled, site administrator]; the configuration is read only for administrators,
+   * nobody else sees these entries.
+   */
+  private reportEnabledForAdmin(): Observable<[boolean, boolean]> {
+    return this.authorizationService.isAuthorized(FeatureID.AdministratorOf).pipe(
+      switchMap((isSiteAdmin: boolean) => isSiteAdmin
+        ? this.configurationDataService.findByPropertyName('contentreport.enable').pipe(
+          getFirstCompletedRemoteData(),
+          map((res: RemoteData<ConfigurationProperty>): [boolean, boolean] =>
+            [res.hasSucceeded && res.payload && res.payload.values[0] === 'true', true]),
+        )
+        : of<[boolean, boolean]>([false, false])),
+    );
+  }
+
   getTopSection(): Observable<PartialMenuSection> {
-    return observableCombineLatest([
-      this.configurationDataService.findByPropertyName('contentreport.enable').pipe(
-        getFirstCompletedRemoteData(),
-        map((res: RemoteData<ConfigurationProperty>) => res.hasSucceeded && res.payload && res.payload.values[0] === 'true'),
-      ),
-      this.authorizationService.isAuthorized(FeatureID.AdministratorOf),
-    ]).pipe(
+    return this.reportEnabledForAdmin().pipe(
       map(([reportEnabled, isSiteAdmin]: [boolean, boolean]) => {
         return {
           visible: isSiteAdmin && reportEnabled,

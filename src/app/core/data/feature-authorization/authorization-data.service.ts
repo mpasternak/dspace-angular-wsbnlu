@@ -1,19 +1,30 @@
-import { Injectable } from '@angular/core';
+import {
+  Injectable,
+  Optional,
+} from '@angular/core';
 import {
   hasNoValue,
   hasValue,
   isNotEmpty,
 } from '@dspace/shared/utils/empty.util';
+import { Store } from '@ngrx/store';
 import {
   Observable,
   of,
 } from 'rxjs';
 import {
   catchError,
+  distinctUntilChanged,
+  filter,
   map,
   switchMap,
+  take,
 } from 'rxjs/operators';
 
+import {
+  isAuthenticated,
+  isAuthenticatedLoaded,
+} from '../../auth/selectors';
 import { RemoteDataBuildService } from '../../cache/builders/remote-data-build.service';
 import { RequestParam } from '../../cache/models/request-param.model';
 import { ObjectCacheService } from '../../cache/object-cache.service';
@@ -39,6 +50,29 @@ import { oneAuthorizationMatchesFeature } from './authorization-utils';
 import { FeatureID } from './feature-id';
 
 /**
+ * Features the backend never grants to anonymous visitors: administration, submitting and
+ * editing (both need an account), subscriptions, ORCID, account settings. For these,
+ * {@link AuthorizationDataService#isAuthorized} answers "no" for an anonymous visitor without
+ * asking the REST API. Features that depend on the configuration or on anonymous policies
+ * (canSeeQA, coarNotifyEnabled, canDownload, canViewUsageStatistics, registration, …) are not
+ * listed.
+ */
+export const LOGGED_IN_ONLY_FEATURES: FeatureID[] = [
+  FeatureID.AdministratorOf,
+  FeatureID.IsCommunityAdmin,
+  FeatureID.IsCollectionAdmin,
+  FeatureID.CanManageGroups,
+  FeatureID.CanManageGroup,
+  FeatureID.CanSubmit,
+  FeatureID.CanEditItem,
+  FeatureID.CanSubscribe,
+  FeatureID.CanSynchronizeWithORCID,
+  FeatureID.CanClaimItem,
+  FeatureID.CanChangePassword,
+  FeatureID.LoginOnBehalfOf,
+];
+
+/**
  * A service to retrieve {@link Authorization}s from the REST API
  */
 @Injectable({ providedIn: 'root' })
@@ -54,6 +88,7 @@ export class AuthorizationDataService extends BaseDataService<Authorization> imp
     protected objectCache: ObjectCacheService,
     protected halService: HALEndpointService,
     protected siteService: SiteDataService,
+    @Optional() protected store?: Store,
   ) {
     super('authorizations', requestService, rdbService, objectCache, halService);
 
@@ -80,6 +115,21 @@ export class AuthorizationDataService extends BaseDataService<Authorization> imp
    *                                    requested after the response becomes stale
    */
   isAuthorized(featureId?: FeatureID, objectUrl?: string, ePersonUuid?: string, useCachedVersionIfAvailable = true, reRequestOnStale = true): Observable<boolean> {
+    if (hasValue(this.store) && hasNoValue(ePersonUuid) && LOGGED_IN_ONLY_FEATURES.includes(featureId)) {
+      return this.store.select(isAuthenticatedLoaded).pipe(
+        filter((loaded: boolean) => loaded),
+        take(1),
+        switchMap(() => this.store.select(isAuthenticated)),
+        distinctUntilChanged(),
+        switchMap((authenticated: boolean) => authenticated
+          ? this.requestIsAuthorized(featureId, objectUrl, ePersonUuid, useCachedVersionIfAvailable, reRequestOnStale)
+          : of(false)),
+      );
+    }
+    return this.requestIsAuthorized(featureId, objectUrl, ePersonUuid, useCachedVersionIfAvailable, reRequestOnStale);
+  }
+
+  private requestIsAuthorized(featureId: FeatureID, objectUrl: string, ePersonUuid: string, useCachedVersionIfAvailable: boolean, reRequestOnStale: boolean): Observable<boolean> {
     return this.searchByObject(featureId, objectUrl, ePersonUuid, {}, useCachedVersionIfAvailable, reRequestOnStale, followLink('feature')).pipe(
       getFirstCompletedRemoteData(),
       map((authorizationRD) => {

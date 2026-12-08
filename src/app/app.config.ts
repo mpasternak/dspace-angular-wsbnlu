@@ -31,6 +31,7 @@ import {
   provideCore,
 } from '@dspace/core/provide-core';
 import { RateLimitInterceptor } from '@dspace/core/rate-limit/rate-limit.interceptor';
+import { SearchFacetsInterceptor } from '@dspace/core/search-facets/search-facets.interceptor';
 import { XsrfInterceptor } from '@dspace/core/xsrf/xsrf.interceptor';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { DYNAMIC_MATCHER_PROVIDERS } from '@ng-dynamic-forms/core';
@@ -133,6 +134,12 @@ export const commonAppConfig: ApplicationConfig = {
     {
       provide: HTTP_INTERCEPTORS,
       useClass: PagePrefetchInterceptor,
+      multi: true,
+    },
+    // Answers the search sidebar's facet requests from the facets of the search response.
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: SearchFacetsInterceptor,
       multi: true,
     },
     // register RateLimitInterceptor as HttpInterceptor. It must come first (after the page
