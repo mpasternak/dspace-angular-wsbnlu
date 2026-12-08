@@ -33,7 +33,6 @@ import { ThemedFileDownloadLinkComponent } from '../../../../shared/file-downloa
 import { ThemedLoadingComponent } from '../../../../shared/loading/themed-loading.component';
 import { MetadataFieldWrapperComponent } from '../../../../shared/metadata-field-wrapper/metadata-field-wrapper.component';
 import { FileSizePipe } from '../../../../shared/utils/file-size-pipe';
-import { VarDirective } from '../../../../shared/utils/var.directive';
 
 /**
  * This component renders the file section of the item
@@ -49,7 +48,6 @@ import { VarDirective } from '../../../../shared/utils/var.directive';
     ThemedFileDownloadLinkComponent,
     ThemedLoadingComponent,
     TranslateModule,
-    VarDirective,
   ],
 })
 export class FileSectionComponent implements OnInit {

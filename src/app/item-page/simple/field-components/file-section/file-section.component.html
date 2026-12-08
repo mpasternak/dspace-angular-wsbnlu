@@ -1,4 +1,4 @@
-<ng-container *ngVar="(bitstreams$ | async) as bitstreams">
+@let bitstreams = (bitstreams$ | async);
   @if (bitstreams?.length > 0) {
     <ds-metadata-field-wrapper [label]="label | translate">
       <div class="file-section">
@@ -41,4 +41,3 @@
       </div>
     </ds-metadata-field-wrapper>
   }
-</ng-container>

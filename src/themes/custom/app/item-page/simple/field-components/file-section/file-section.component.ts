@@ -8,7 +8,6 @@ import { ThemedFileDownloadLinkComponent } from '../../../../../../../app/shared
 import { ThemedLoadingComponent } from '../../../../../../../app/shared/loading/themed-loading.component';
 import { MetadataFieldWrapperComponent } from '../../../../../../../app/shared/metadata-field-wrapper/metadata-field-wrapper.component';
 import { FileSizePipe } from '../../../../../../../app/shared/utils/file-size-pipe';
-import { VarDirective } from '../../../../../../../app/shared/utils/var.directive';
 
 
 @Component({
@@ -23,7 +22,6 @@ import { VarDirective } from '../../../../../../../app/shared/utils/var.directiv
     ThemedFileDownloadLinkComponent,
     ThemedLoadingComponent,
     TranslateModule,
-    VarDirective,
   ],
 })
 export class FileSectionComponent extends BaseComponent {

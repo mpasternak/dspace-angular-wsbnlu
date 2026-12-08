@@ -1,4 +1,4 @@
-<ng-container *ngVar="(itemRD$ | async) as itemRD">
+@let itemRD = (itemRD$ | async);
   @if (itemRD?.hasSucceeded && itemRD?.payload?.page.length > 0) {
     <div class="mt-4" [ngClass]="placeholderFontClass" @fadeIn>
       <div class="d-flex flex-row border-bottom mb-4 pb-4"></div>
@@ -23,4 +23,3 @@
     <ds-loading message="{{'loading.recent-submissions' | translate}}">
     </ds-loading>
   }
-</ng-container>

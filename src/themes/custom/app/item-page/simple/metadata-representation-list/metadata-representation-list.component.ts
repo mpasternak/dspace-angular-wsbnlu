@@ -6,7 +6,6 @@ import { MetadataRepresentationListComponent as BaseComponent } from '../../../.
 import { ThemedLoadingComponent } from '../../../../../../app/shared/loading/themed-loading.component';
 import { MetadataFieldWrapperComponent } from '../../../../../../app/shared/metadata-field-wrapper/metadata-field-wrapper.component';
 import { MetadataRepresentationLoaderComponent } from '../../../../../../app/shared/metadata-representation/metadata-representation-loader.component';
-import { VarDirective } from '../../../../../../app/shared/utils/var.directive';
 
 @Component({
   selector: 'ds-themed-metadata-representation-list',
@@ -18,7 +17,6 @@ import { VarDirective } from '../../../../../../app/shared/utils/var.directive';
     MetadataRepresentationLoaderComponent,
     ThemedLoadingComponent,
     TranslateModule,
-    VarDirective,
   ],
 })
 export class MetadataRepresentationListComponent extends BaseComponent {
