@@ -1,5 +1,7 @@
 <ng-template #vcr>
 </ng-template>
-<div #content>
-  <ng-content></ng-content>
-</div>
+@if (!contentProjected) {
+  <div #content>
+    <ng-content></ng-content>
+  </div>
+}
