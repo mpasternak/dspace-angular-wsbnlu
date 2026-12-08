@@ -1,4 +1,7 @@
-import { PlatformLocation } from '@angular/common';
+import {
+  isPlatformBrowser,
+  PlatformLocation,
+} from '@angular/common';
 import {
   HttpClient,
   HttpContext,
@@ -11,6 +14,9 @@ import {
   Inject,
   Injectable,
   Injector,
+  makeStateKey,
+  PLATFORM_ID,
+  TransferState,
 } from '@angular/core';
 import {
   NavigationStart,
@@ -20,6 +26,7 @@ import {
   APP_CONFIG,
   AppConfig,
 } from '@dspace/config/app-config.interface';
+import { hasValue } from '@dspace/shared/utils/empty.util';
 import {
   Observable,
   of,
@@ -30,6 +37,13 @@ import {
   shareReplay,
   timeout,
 } from 'rxjs/operators';
+
+import { TOKENITEM } from '../auth/models/auth-token-info.model';
+import { CookieService } from '../cookies/cookie.service';
+import { ServerResponseReplayService } from '../data/server-response-replay.service';
+
+/** The key of the store state the server transfers (see InitService.NGRX_STATE). */
+const NGRX_STATE = makeStateKey('NGRX_STATE');
 
 /**
  * Marks the request for the page endpoint itself, so that the interceptor lets it through.
@@ -85,6 +99,7 @@ export class PagePrefetchService {
     private injector: Injector,
     private platformLocation: PlatformLocation,
     @Inject(APP_CONFIG) private appConfig: AppConfig,
+    @Inject(PLATFORM_ID) private platformId: object,
   ) {
   }
 
@@ -141,14 +156,38 @@ export class PagePrefetchService {
     if (/[?&]pagePrefetch=off\b/.test(this.platformLocation.search ?? '')) {
       return;
     }
-    // The first page: where the application started
-    this.prefetch(this.platformLocation.pathname);
+    // After a server-side render, the browser gets the responses of the app and of the first page
+    // with the transferred state (and ServerResponseReplayService), so it doesn't ask again.
+    const stateFromServer = this.isStateFromServer();
+    if (stateFromServer) {
+      this.appRequested = true;
+    } else {
+      // The first page: where the application started
+      this.prefetch(this.platformLocation.pathname);
+    }
     // Later pages: on every navigation
     this.injector.get(Router).events.subscribe((event) => {
-      if (event instanceof NavigationStart) {
+      if (event instanceof NavigationStart && !(stateFromServer && event.id === 1)) {
         this.prefetch(event.url);
       }
     });
+  }
+
+  /**
+   * Whether the browser app was started on top of a server-rendered page with a transferred state.
+   * The state key is still there while the app initializes (the first request, for the CSRF token,
+   * is sent before the store is rehydrated); afterwards the replay of the server's responses is.
+   */
+  private isStateFromServer(): boolean {
+    if (!isPlatformBrowser(this.platformId)) {
+      return false;
+    }
+    return this.injector.get(TransferState).hasKey(NGRX_STATE)
+      || this.injector.get(ServerResponseReplayService).isActive;
+  }
+
+  private hasAuthTokenCookie(): boolean {
+    return hasValue(this.injector.get(CookieService).get(TOKENITEM));
   }
 
   private prefetch(url: string): void {
@@ -156,11 +195,21 @@ export class PagePrefetchService {
     if (this.current?.path === path && Date.now() - this.current.started <= MAX_AGE_MS) {
       return;
     }
-    if (!PAGE_PATHS.some((pattern) => pattern.test(path))) {
+    // The recipes are the requests of an anonymous visitor. For a logged-in user, the first
+    // requests of the app go out before the token is in the store, so the page endpoint would
+    // answer as for an anonymous visitor (e.g. no AdministratorOf on /admin/search: 403).
+    if (this.hasAuthTokenCookie()) {
       this.current = null;
       return;
     }
     const app = !this.appRequested;
+    // Pages without a recipe still get the requests the app makes once, when it starts
+    // (configuration properties, Site authorizations, root and statistics endpoints): one
+    // request instead of ~15 on the first page (e.g. browse or search pages).
+    if (!app && !PAGE_PATHS.some((pattern) => pattern.test(path))) {
+      this.current = null;
+      return;
+    }
     this.appRequested = true;
     const endpoint = `${this.appConfig.rest.baseUrl}/api/pages`;
     const responses$ = this.injector.get(HttpClient).get<PageResponse>(endpoint, {
