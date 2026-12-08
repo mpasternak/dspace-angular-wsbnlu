@@ -30,7 +30,10 @@ import {
   MATOMO_SITE_ID,
   MATOMO_TRACKER_URL,
 } from '@dspace/core/statistics/models/matomo-type';
-import { isEmpty } from '@dspace/shared/utils/empty.util';
+import {
+  hasValue,
+  isEmpty,
+} from '@dspace/shared/utils/empty.util';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
@@ -66,6 +69,53 @@ const CONFIG_PROPERTIES_FOR_BROWSER: string[] = [
 const CONFIG_PROPERTIES_FOR_RENDER: string[] = [
   'submit.type-bind.field',
 ];
+
+/**
+ * A search result keeps the raw JSON of the object it found in `_embedded.indexableObject`. The
+ * same object is also in the object cache under its own self link (SearchResponseParsingService
+ * adds it there), and the search service reads it from there. In the transferred state the copy
+ * is dead weight: 30–110 kB on a home, collection or community page.
+ *
+ * Returns the state with those copies left out of the search results whose object is in the
+ * object cache. The store itself is not changed.
+ *
+ * In the browser, SearchManager then finds no embedded objects in the transferred results, and
+ * doesn't look up the related items (followAuthorityMetadata) again; the server already did,
+ * and they are in the transferred cache too.
+ */
+export function withoutEmbeddedSearchResultObjects(state: any): any {
+  const objectCache = state?.core?.['cache/object'];
+  if (!hasValue(objectCache)) {
+    return state;
+  }
+  const isRedundant = (result: any): boolean =>
+    hasValue(result?._embedded?.indexableObject) && hasValue(objectCache[result?._links?.indexableObject?.href]);
+  let nextCache: any = null;
+  for (const href of Object.keys(objectCache)) {
+    const entry = objectCache[href];
+    const page = entry?.data?.page;
+    if (Array.isArray(page) && page.some(isRedundant)) {
+      nextCache = nextCache ?? Object.assign({}, objectCache);
+      nextCache[href] = Object.assign({}, entry, {
+        data: Object.assign({}, entry.data, {
+          page: page.map((result: any) => {
+            if (!isRedundant(result)) {
+              return result;
+            }
+            const { _embedded, ...withoutEmbedded } = result;
+            return withoutEmbedded;
+          }),
+        }),
+      });
+    }
+  }
+  if (nextCache === null) {
+    return state;
+  }
+  return Object.assign({}, state, {
+    core: Object.assign({}, state.core, { 'cache/object': nextCache }),
+  });
+}
 
 /**
  * Performs server-side initialization.
@@ -147,7 +197,7 @@ export class ServerInitService extends InitService {
           state = saveState;
         });
 
-        return state;
+        return withoutEmbeddedSearchResultObjects(state);
       });
     }
   }
