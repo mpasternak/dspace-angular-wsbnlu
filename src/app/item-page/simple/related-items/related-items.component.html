@@ -1,6 +1,6 @@
 <ds-metadata-field-wrapper [label]="label" [ngClass]="placeholderFontClass">
   @for (objectPage of objects; track objectPage; let i = $index) {
-    <ng-container *ngVar="(objectPage | async) as itemsRD">
+    @let itemsRD = (objectPage | async);
       @for (item of itemsRD?.payload?.page; track item) {
         <ds-listable-object-component-loader
           [object]="item" [viewMode]="viewMode">
@@ -25,6 +25,5 @@
           }
         </div>
       }
-    </ng-container>
   }
 </ds-metadata-field-wrapper>

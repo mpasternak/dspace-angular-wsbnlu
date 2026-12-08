@@ -33,7 +33,6 @@ import { fadeInOut } from '../../shared/animations/fade';
 import { ErrorComponent } from '../../shared/error/error.component';
 import { ThemedLoadingComponent } from '../../shared/loading/themed-loading.component';
 import { ObjectCollectionComponent } from '../../shared/object-collection/object-collection.component';
-import { VarDirective } from '../../shared/utils/var.directive';
 
 /**
  * this component renders the Top-Level Community list
@@ -50,7 +49,6 @@ import { VarDirective } from '../../shared/utils/var.directive';
     ObjectCollectionComponent,
     ThemedLoadingComponent,
     TranslateModule,
-    VarDirective,
   ],
 })
 

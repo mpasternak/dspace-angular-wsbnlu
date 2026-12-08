@@ -5,8 +5,10 @@ import {
   ComponentRef,
   ElementRef,
   HostBinding,
+  inject,
   OnChanges,
   OnDestroy,
+  PendingTasks,
   SimpleChanges,
   ViewChild,
   ViewContainerRef,
@@ -28,6 +30,7 @@ import {
 } from 'rxjs';
 import {
   catchError,
+  finalize,
   map,
   switchMap,
   tap,
@@ -46,6 +49,21 @@ export abstract class ThemedComponent<T extends object> implements AfterViewInit
   compRef: ComponentRef<T>;
 
   /**
+   * Whether the content of this component has been handed over to the themed component. Once it
+   * has, the wrapper element for that content is removed from the template.
+   *
+   * The wrapper is removed through the template rather than by detaching the DOM node directly, so
+   * the server-rendered DOM keeps matching the template and Angular can hydrate it on the client.
+   */
+  contentProjected = false;
+
+  /**
+   * The element whose child nodes are projected into the themed component.
+   * Kept, because it leaves the template after the first render.
+   */
+  protected contentElement: ElementRef;
+
+  /**
    * A reference to the themed component. Will start as undefined and emit every time the themed
    * component is rendered
    */
@@ -56,6 +74,13 @@ export abstract class ThemedComponent<T extends object> implements AfterViewInit
   protected themeSub: Subscription;
 
   protected inAndOutputNames: (keyof T & keyof this)[] = [];
+
+  /**
+   * Keeps the application from becoming stable while the themed component is being loaded.
+   * On the client, Angular removes the server-rendered DOM that was not hydrated once the application
+   * is stable, so the themed component has to be created before that to reuse its server-rendered DOM.
+   */
+  protected pendingTasks = inject(PendingTasks);
 
   /**
    * A data attribute on the ThemedComponent to indicate which theme the rendered component came from.
@@ -134,10 +159,14 @@ export abstract class ThemedComponent<T extends object> implements AfterViewInit
       ]);
     }
 
-    this.lazyLoadSub = this.lazyLoadObs.subscribe(([simpleChanges, constructor]: [SimpleChanges, GenericConstructor<T>]) => {
+    const removePendingTask = this.pendingTasks.add();
+    this.lazyLoadSub = this.lazyLoadObs.pipe(
+      finalize(removePendingTask),
+    ).subscribe(([simpleChanges, constructor]: [SimpleChanges, GenericConstructor<T>]) => {
       this.destroyComponentInstance();
+      this.contentElement ??= this.themedElementContent;
       this.compRef = this.vcr.createComponent(constructor, {
-        projectableNodes: [this.themedElementContent.nativeElement.childNodes],
+        projectableNodes: [this.contentElement?.nativeElement.childNodes ?? []],
       });
       if (hasValue(simpleChanges)) {
         this.ngOnChanges(simpleChanges);
@@ -145,8 +174,8 @@ export abstract class ThemedComponent<T extends object> implements AfterViewInit
         this.connectInputsAndOutputs();
       }
       this.compRef$.next(this.compRef);
+      this.contentProjected = true;
       this.cdr.markForCheck();
-      this.themedElementContent.nativeElement.remove();
     });
   }
 

@@ -6,7 +6,6 @@ import { TopLevelCommunityListComponent as BaseComponent } from '../../../../../
 import { ErrorComponent } from '../../../../../app/shared/error/error.component';
 import { ThemedLoadingComponent } from '../../../../../app/shared/loading/themed-loading.component';
 import { ObjectCollectionComponent } from '../../../../../app/shared/object-collection/object-collection.component';
-import { VarDirective } from '../../../../../app/shared/utils/var.directive';
 
 @Component({
   selector: 'ds-themed-top-level-community-list',
@@ -20,7 +19,6 @@ import { VarDirective } from '../../../../../app/shared/utils/var.directive';
     ObjectCollectionComponent,
     ThemedLoadingComponent,
     TranslateModule,
-    VarDirective,
   ],
 })
 export class TopLevelCommunityListComponent extends BaseComponent {

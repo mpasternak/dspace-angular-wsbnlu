@@ -4,10 +4,14 @@ import {
   NgClass,
 } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   Inject,
+  inject,
+  Injector,
   OnDestroy,
   OnInit,
   PLATFORM_ID,
@@ -47,7 +51,6 @@ import { ThemedLoadingComponent } from '../../shared/loading/themed-loading.comp
 import { ListableObjectComponentLoaderComponent } from '../../shared/object-collection/shared/listable-object/listable-object-component-loader.component';
 import { SearchService } from '../../shared/search/search.service';
 import { SearchConfigurationService } from '../../shared/search/search-configuration.service';
-import { VarDirective } from '../../shared/utils/var.directive';
 
 @Component({
   selector: 'ds-recent-item-list',
@@ -65,7 +68,6 @@ import { VarDirective } from '../../shared/utils/var.directive';
     NgClass,
     ThemedLoadingComponent,
     TranslateModule,
-    VarDirective,
   ],
 })
 export class RecentItemListComponent implements OnInit, OnDestroy {
@@ -80,6 +82,15 @@ export class RecentItemListComponent implements OnInit, OnDestroy {
   viewMode = ViewMode.ListElement;
 
   private _placeholderFontClass: string;
+
+  /**
+   * Whether this component has been rendered in the browser
+   */
+  private rendered = false;
+
+  protected cdr = inject(ChangeDetectorRef);
+
+  protected injector = inject(Injector);
 
   constructor(
     private searchService: SearchService,
@@ -99,6 +110,10 @@ export class RecentItemListComponent implements OnInit, OnDestroy {
     this.sortConfig = new SortOptions(environment.homePage.recentSubmissions.sortField, SortDirection.DESC);
   }
   ngOnInit(): void {
+    afterNextRender(() => {
+      this.rendered = true;
+      this.cdr.markForCheck();
+    }, { injector: this.injector });
     const linksToFollow: FollowLinkConfig<Item>[] = [];
     if (this.appConfig.browseBy.showThumbnails) {
       linksToFollow.push(followLink('thumbnail'));
@@ -135,15 +150,12 @@ export class RecentItemListComponent implements OnInit, OnDestroy {
   }
 
   get placeholderFontClass(): string {
-    if (this._placeholderFontClass === undefined) {
-      if (isPlatformBrowser(this.platformId)) {
-        const width = this.elementRef.nativeElement.offsetWidth;
-        this._placeholderFontClass = setPlaceHolderAttributes(width);
-      } else {
-        this._placeholderFontClass = 'hide-placeholder-text';
-      }
+    if (this._placeholderFontClass === undefined && isPlatformBrowser(this.platformId)) {
+      this._placeholderFontClass = setPlaceHolderAttributes(this.elementRef.nativeElement.offsetWidth);
     }
-    return this._placeholderFontClass;
+    // Until the first render keep the class rendered on the server, so that a hydrated page starts
+    // from the same DOM (NgClass only removes classes it has added itself).
+    return this.rendered ? this._placeholderFontClass : 'hide-placeholder-text';
   }
 
 }

@@ -78,6 +78,9 @@ describe('ObjectCollectionComponent', () => {
   it('should set fallback placeholder font size during test', async () => {
     objectCollectionComponent.currentMode$ = of(ViewMode.ListElement);
     fixture.detectChanges();
+    // the font size class is set after the first render
+    await fixture.whenStable();
+    fixture.detectChanges();
 
     const comp = fixture.debugElement.query(By.css('ds-object-list'));
     expect(comp).not.toBeNull();
