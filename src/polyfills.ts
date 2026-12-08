@@ -46,9 +46,11 @@
  * APPLICATION IMPORTS
  */
 
-import 'core-js/es';
-import 'core-js/features/reflect';
+// No core-js: Angular 20 supports only evergreen browsers, which implement the ECMAScript
+// features the app and its dependencies use. `core-js/es` alone added ~240 kB of script and
+// ~20 ms of evaluation to every cold page load.
 import 'zone.js';  // Included with Angular CLI.
+// Still needed: Reflect.metadata/getMetadata (used by @ng-dynamic-forms and emitDecoratorMetadata)
 import 'reflect-metadata';
 /******************************************************************
  * Load `$localize` - not used for i18n in this project, we use ngx-translate.
