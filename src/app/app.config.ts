@@ -29,6 +29,7 @@ import {
   models,
   provideCore,
 } from '@dspace/core/provide-core';
+import { RateLimitInterceptor } from '@dspace/core/rate-limit/rate-limit.interceptor';
 import { XsrfInterceptor } from '@dspace/core/xsrf/xsrf.interceptor';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { DYNAMIC_MATCHER_PROVIDERS } from '@ng-dynamic-forms/core';
@@ -126,6 +127,13 @@ export const commonAppConfig: ApplicationConfig = {
       useClass: DSpaceRouterStateSerializer,
     },
     ClientCookieService,
+    // register RateLimitInterceptor as HttpInterceptor. It must come first, so that every retry
+    // goes through the interceptors below again and gets fresh headers.
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: RateLimitInterceptor,
+      multi: true,
+    },
     // register AuthInterceptor as HttpInterceptor
     {
       provide: HTTP_INTERCEPTORS,

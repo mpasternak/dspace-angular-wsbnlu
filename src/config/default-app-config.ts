@@ -33,6 +33,10 @@ import {
   NotificationAnimationsType,
 } from './notifications-config.interfaces';
 import { QualityAssuranceConfig } from './quality-assurance.config';
+import {
+  DEFAULT_RATE_LIMIT_RETRY_CONFIG,
+  RateLimitRetryConfig,
+} from './rate-limit-retry-config.interface';
 import { RestRequestMethod } from './rest-request-method';
 import { SearchConfig } from './search-page-config.interface';
 import { ServerConfig } from './server-config.interface';
@@ -709,6 +713,12 @@ export class DefaultAppConfig implements AppConfig {
     messageTimeOutDurationMs: 30000,
     isVisible: false,
   };
+
+  // Retrying of REST API requests that get HTTP 429 (Too Many Requests), e.g. from a rate limiter.
+  // Only GET, HEAD and OPTIONS requests are retried, after the wait given in the Retry-After header
+  // (or 1 s, 2 s, 4 s... without it). The limits apply to each request on its own. During
+  // server-side rendering a request is retried at most once, after a wait of at most 1 second.
+  rateLimitRetry: RateLimitRetryConfig = { ...DEFAULT_RATE_LIMIT_RETRY_CONFIG };
 
   matomo: MatomoConfig = {};
 
