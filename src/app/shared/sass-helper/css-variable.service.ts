@@ -122,37 +122,36 @@ export class CSSVariableService {
    * ex; [{key: "--color-accent", value: "#b9f500"}, {key: "--color-text", value: "#252525"}, ...]
    */
   getCSSVariablesFromStylesheets(document: Document): KeyValuePair<string, string>[] {
+    const result: KeyValuePair<string, string>[] = [];
     if (isNotEmpty(document.styleSheets)) {
-      // styleSheets is array-like, so we convert it to an array.
-      // Filter out any stylesheets not on this domain
-      // Filter out any stylesheets that have no cssRules property
-      return [...document.styleSheets]
+      // Plain loops and a single result array: this runs over every rule of every stylesheet on
+      // app start, and the previous map/filter/spread version was quadratic in the number of rules.
+      // Filter out any stylesheets not on this domain, or that have no cssRules property
+      const sheets = Array.from(document.styleSheets)
         .filter(this.isSameDomain)
-        .filter(this.hasCssRules)
-        .reduce(
-          (finalArr, sheet) =>
-            finalArr.concat(
-              // cssRules is array-like, so we convert it to an array
-              [...sheet.cssRules].filter(this.isStyleRule).reduce((propValArr, rule: any) => {
-                const props = [...rule.style]
-                  .map((propName) => {
-                    return {
-                      key: propName.trim(),
-                      value: rule.style.getPropertyValue(propName).trim(),
-                    } as KeyValuePair<string, string>;
-                  },
-                  )
-                  // Discard any props that don't start with "--". Custom props are required to.
-                  .filter(({ key }: KeyValuePair<string, string>) => key.indexOf('--') === 0);
-
-                return [...propValArr, ...props];
-              }, []),
-            ),
-          [],
-        );
-    } else {
-      return [];
+        .filter(this.hasCssRules);
+      for (const sheet of sheets) {
+        const rules = sheet.cssRules;
+        for (let i = 0; i < rules.length; i++) {
+          const rule: any = rules[i];
+          if (!this.isStyleRule(rule)) {
+            continue;
+          }
+          const style: CSSStyleDeclaration = rule.style;
+          for (let j = 0; j < style.length; j++) {
+            const propName = style[j];
+            // Discard any props that don't start with "--". Custom props are required to.
+            if (propName.trim().indexOf('--') === 0) {
+              result.push({
+                key: propName.trim(),
+                value: style.getPropertyValue(propName).trim(),
+              } as KeyValuePair<string, string>);
+            }
+          }
+        }
+      }
     }
+    return result;
   }
 }
 
