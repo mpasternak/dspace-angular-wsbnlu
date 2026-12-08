@@ -1,6 +1,14 @@
 import { isEmpty } from '@dspace/shared/utils/empty.util';
 
 /**
+ * Bounded cache of normalized urls, keyed by the joined parts. The same urls are combined
+ * thousands of times per page render; the normalization below is a pure function of the
+ * joined string, so it can be memoized safely.
+ */
+const NORMALIZED_URL_CACHE_MAX = 1000;
+const normalizedUrlCache = new Map<string, string>();
+
+/**
  * Combines a variable number of strings representing parts
  * of a URL in to a single, normalized URL
  */
@@ -33,7 +41,12 @@ export class URLCombiner {
     if (isEmpty(this.parts)) {
       return '';
     } else {
-      let url = this.parts.join('/');
+      const joined = this.parts.join('/');
+      const cached = normalizedUrlCache.get(joined);
+      if (cached !== undefined) {
+        return cached;
+      }
+      let url = joined;
 
       // make sure protocol is followed by two slashes
       url = url.replace(/:\//g, '://');
@@ -47,6 +60,11 @@ export class URLCombiner {
       // replace ? in parameters with &
       url = url.replace(/(\?.+)\?/g, '$1&');
 
+      if (normalizedUrlCache.size >= NORMALIZED_URL_CACHE_MAX) {
+        // drop the oldest entry (Map keeps insertion order)
+        normalizedUrlCache.delete(normalizedUrlCache.keys().next().value);
+      }
+      normalizedUrlCache.set(joined, url);
       return url;
     }
   }

@@ -17,6 +17,14 @@ import {
 import { IndexName } from './index-name.model';
 
 /**
+ * Bounded cache for {@link getUrlWithoutEmbedParams}: the same hrefs are looked up many thousands of
+ * times per page (selectors, effects, response parsing), and parsing them with `new URL` and
+ * `URLCombiner` each time is a measurable part of a server-side render.
+ */
+const URL_WITHOUT_EMBED_PARAMS_CACHE_MAX = 1000;
+const urlWithoutEmbedParamsCache = new Map<string, string>();
+
+/**
  * Return the given url without `embed` params.
  *
  * E.g. https://rest.api/resource?size=5&embed=subresource&rpp=3
@@ -26,28 +34,44 @@ import { IndexName } from './index-name.model';
  * embed params because embedded data isn't relevant when
  * you want to know
  *
+ * The result is memoized per url (a bounded string-to-string map).
+ *
  * @param url The url to use
  */
 export const getUrlWithoutEmbedParams = (url: string): string => {
   if (isNotEmpty(url)) {
-    try {
-      const parsed = new URL(url);
-      if (isNotEmpty(parsed.search)) {
-        const parts = parsed.search.split(/[?|&]/)
-          .filter((part: string) => isNotEmpty(part))
-          .filter((part: string) => !(part.startsWith('embed=') || part.startsWith('embed.size=')));
-        let args = '';
-        if (isNotEmpty(parts)) {
-          args = `?${parts.join('&')}`;
-        }
-        url = new URLCombiner(parsed.origin, parsed.pathname, args).toString();
-        return url;
-      }
-    } catch (e) {
-      // Ignore parsing errors. By default, we return the original string below.
+    const cached = urlWithoutEmbedParamsCache.get(url);
+    if (cached !== undefined) {
+      return cached;
     }
+    const result = computeUrlWithoutEmbedParams(url);
+    if (urlWithoutEmbedParamsCache.size >= URL_WITHOUT_EMBED_PARAMS_CACHE_MAX) {
+      // drop the oldest entry (Map keeps insertion order)
+      urlWithoutEmbedParamsCache.delete(urlWithoutEmbedParamsCache.keys().next().value);
+    }
+    urlWithoutEmbedParamsCache.set(url, result);
+    return result;
   }
 
+  return url;
+};
+
+const computeUrlWithoutEmbedParams = (url: string): string => {
+  try {
+    const parsed = new URL(url);
+    if (isNotEmpty(parsed.search)) {
+      const parts = parsed.search.split(/[?|&]/)
+        .filter((part: string) => isNotEmpty(part))
+        .filter((part: string) => !(part.startsWith('embed=') || part.startsWith('embed.size=')));
+      let args = '';
+      if (isNotEmpty(parts)) {
+        args = `?${parts.join('&')}`;
+      }
+      return new URLCombiner(parsed.origin, parsed.pathname, args).toString();
+    }
+  } catch (e) {
+    // Ignore parsing errors. By default, we return the original string below.
+  }
   return url;
 };
 
@@ -144,10 +168,13 @@ export const selfLinkFromUuidSelector =
  *    a MemoizedSelector to select the UUID
  */
 export const uuidFromHrefSelector =
-  (href: string): MemoizedSelector<CoreState, string> => createSelector(
-    requestIndexSelector,
-    (state: IndexState) => hasValue(state) ? state[getUrlWithoutEmbedParams(href)] : undefined,
-  );
+  (href: string): MemoizedSelector<CoreState, string> => {
+    const key = getUrlWithoutEmbedParams(href);
+    return createSelector(
+      requestIndexSelector,
+      (state: IndexState) => hasValue(state) ? state[key] : undefined,
+    );
+  };
 
 /**
  * Return the self link of an object based on its alternative link

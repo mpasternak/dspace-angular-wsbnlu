@@ -82,24 +82,28 @@ const entryFromUUIDSelector = (uuid: string): MemoizedSelector<CoreState, Reques
  * Selector function to select a request entry by href from the store
  * @param href The href of the request
  */
-const entryFromHrefSelector = (href: string): MemoizedSelector<CoreState, RequestEntry> => createSelector(
-  requestIndexSelector,
-  requestCacheSelector,
-  (indexState: IndexState, requestState: RequestState) => {
-    let uuid: any;
-    if (hasValue(indexState)) {
-      uuid = indexState[getUrlWithoutEmbedParams(href)];
-    } else {
-      return undefined;
-    }
+const entryFromHrefSelector = (href: string): MemoizedSelector<CoreState, RequestEntry> => {
+  // computed once per selector, not on every store change for every subscriber
+  const key = getUrlWithoutEmbedParams(href);
+  return createSelector(
+    requestIndexSelector,
+    requestCacheSelector,
+    (indexState: IndexState, requestState: RequestState) => {
+      let uuid: any;
+      if (hasValue(indexState)) {
+        uuid = indexState[key];
+      } else {
+        return undefined;
+      }
 
-    if (hasValue(requestState)) {
-      return requestState[uuid];
-    } else {
-      return undefined;
-    }
-  },
-);
+      if (hasValue(requestState)) {
+        return requestState[uuid];
+      } else {
+        return undefined;
+      }
+    },
+  );
+};
 
 /**
  * Create a selector that fetches a list of request UUIDs from a given index substate of which the request href
