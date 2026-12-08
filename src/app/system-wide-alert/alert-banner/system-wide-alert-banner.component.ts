@@ -5,6 +5,7 @@ import {
 import {
   Component,
   Inject,
+  NgZone,
   OnDestroy,
   OnInit,
   PLATFORM_ID,
@@ -24,6 +25,7 @@ import {
   BehaviorSubject,
   EMPTY,
   interval,
+  Observable,
   Subscription,
 } from 'rxjs';
 import {
@@ -75,6 +77,7 @@ export class SystemWideAlertBannerComponent implements OnInit, OnDestroy {
     @Inject(PLATFORM_ID) protected platformId: any,
     protected systemWideAlertDataService: SystemWideAlertDataService,
     protected notificationsService: NotificationsService,
+    protected ngZone: NgZone,
   ) {
   }
 
@@ -96,7 +99,11 @@ export class SystemWideAlertBannerComponent implements OnInit, OnDestroy {
           if (timeDifference > 0) {
             this.allocateTimeUnits(timeDifference);
             if (isPlatformBrowser(this.platformId)) {
-              return interval(1000);
+              // Tick outside Angular: a pending interval keeps the application from becoming
+              // stable, and Angular only finishes hydration once it is stable.
+              return new Observable<number>((subscriber) => this.ngZone.runOutsideAngular(
+                () => interval(1000).subscribe(subscriber),
+              ));
             } else {
               return EMPTY;
             }
@@ -110,7 +117,7 @@ export class SystemWideAlertBannerComponent implements OnInit, OnDestroy {
         return EMPTY;
       }),
     ).subscribe(() => {
-      this.setTimeDifference(this.systemWideAlert$.getValue().countdownTo);
+      this.ngZone.run(() => this.setTimeDifference(this.systemWideAlert$.getValue().countdownTo));
     }));
   }
 
