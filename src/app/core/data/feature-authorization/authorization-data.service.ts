@@ -23,7 +23,7 @@ import {
 
 import {
   isAuthenticated,
-  isAuthenticatedLoaded,
+  isAuthenticationBlocking,
 } from '../../auth/selectors';
 import { RemoteDataBuildService } from '../../cache/builders/remote-data-build.service';
 import { RequestParam } from '../../cache/models/request-param.model';
@@ -116,8 +116,10 @@ export class AuthorizationDataService extends BaseDataService<Authorization> imp
    */
   isAuthorized(featureId?: FeatureID, objectUrl?: string, ePersonUuid?: string, useCachedVersionIfAvailable = true, reRequestOnStale = true): Observable<boolean> {
     if (hasValue(this.store) && hasNoValue(ePersonUuid) && LOGGED_IN_ONLY_FEATURES.includes(featureId)) {
-      return this.store.select(isAuthenticatedLoaded).pipe(
-        filter((loaded: boolean) => loaded),
+      // Wait until the authentication check is over: "blocking" ends for anonymous visitors
+      // too, while "loaded" is only set once a user is retrieved
+      return this.store.select(isAuthenticationBlocking).pipe(
+        filter((blocking: boolean) => !blocking),
         take(1),
         switchMap(() => this.store.select(isAuthenticated)),
         distinctUntilChanged(),
