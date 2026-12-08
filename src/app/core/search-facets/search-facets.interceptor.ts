@@ -171,6 +171,9 @@ export class SearchFacetsInterceptor implements HttpInterceptor {
         configuration: search.configuration ?? null,
         prefix: null,
         type: search.type ?? 'discover',
+        // A facet without values has no page in the search response; the facet endpoint
+        // returns the first page for it, and the search sidebar needs it (pageInfo.currentPage)
+        page: { number: 0, size: (facet as { facetLimit?: number }).facetLimit },
         ...facet,
       });
     }
