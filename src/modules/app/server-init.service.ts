@@ -7,6 +7,7 @@
  */
 import {
   Inject,
+  inject,
   Injectable,
   TransferState,
 } from '@angular/core';
@@ -18,8 +19,16 @@ import {
 } from '@dspace/config/app-config.interface';
 import { BuildConfig } from '@dspace/config/build-config.interface';
 import { CorrelationIdService } from '@dspace/core/correlation-id/correlation-id.service';
+import { ConfigurationDataService } from '@dspace/core/data/configuration-data.service';
 import { LocaleService } from '@dspace/core/locale/locale.service';
 import { HeadTagService } from '@dspace/core/metadata/head-tag.service';
+import { HALEndpointService } from '@dspace/core/shared/hal-endpoint.service';
+import { getFirstCompletedRemoteData } from '@dspace/core/shared/operators';
+import {
+  MATOMO_ENABLED,
+  MATOMO_SITE_ID,
+  MATOMO_TRACKER_URL,
+} from '@dspace/core/statistics/models/matomo-type';
 import { isEmpty } from '@dspace/shared/utils/empty.util';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
@@ -36,10 +45,26 @@ import { Angulartics2DSpace } from '../../app/statistics/angulartics/dspace-prov
 import { environment } from '../../environments/environment';
 
 /**
+ * Configuration properties the browser always requests while it bootstraps (Google Analytics,
+ * Matomo and the cookie consent / registration verification settings). The server retrieves them
+ * while rendering, so they are transferred to the browser with the rest of the request cache.
+ */
+const CONFIG_PROPERTIES_FOR_BROWSER: string[] = [
+  'google.analytics.key',
+  MATOMO_ENABLED,
+  MATOMO_SITE_ID,
+  MATOMO_TRACKER_URL,
+  'registration.verification.enabled',
+];
+
+/**
  * Performs server-side initialization.
  */
 @Injectable()
 export class ServerInitService extends InitService {
+
+  private readonly configurationDataService = inject(ConfigurationDataService);
+  private readonly halService = inject(HALEndpointService);
   constructor(
     protected store: Store<AppState>,
     protected correlationIdService: CorrelationIdService,
@@ -74,6 +99,7 @@ export class ServerInitService extends InitService {
       this.checkAuthenticationToken();
       this.saveAppConfigForCSR();
       this.saveAppState();
+      this.prefetchForBrowser();
       this.initCorrelationId();
 
       this.checkEnvironment();
@@ -102,7 +128,7 @@ export class ServerInitService extends InitService {
    * @private
    */
   private saveAppState() {
-    if (this.appConfig.ssr.transferState && (isEmpty(this.appConfig.rest.ssrBaseUrl) || this.appConfig.ssr.replaceRestUrl)) {
+    if (this.isAppStateTransferred()) {
       this.transferState.onSerialize(InitService.NGRX_STATE, () => {
         let state;
         this.store.pipe(take(1)).subscribe((saveState: any) => {
@@ -112,6 +138,28 @@ export class ServerInitService extends InitService {
         return state;
       });
     }
+  }
+
+  /**
+   * Retrieve what the browser needs right after bootstrapping, but the server-side rendering itself
+   * doesn't: the configuration properties in {@link CONFIG_PROPERTIES_FOR_BROWSER} and the endpoint
+   * view events are sent to. They end up in the transferred request cache, so the browser doesn't
+   * have to request them. Only useful when the state is transferred.
+   * @private
+   */
+  private prefetchForBrowser(): void {
+    if (!this.isAppStateTransferred()) {
+      return;
+    }
+    CONFIG_PROPERTIES_FOR_BROWSER.forEach((property: string) =>
+      this.configurationDataService.findByPropertyName(property).pipe(
+        getFirstCompletedRemoteData(),
+      ).subscribe());
+    this.halService.getEndpoint('/statistics/viewevents').pipe(take(1)).subscribe();
+  }
+
+  private isAppStateTransferred(): boolean {
+    return this.appConfig.ssr.transferState && (isEmpty(this.appConfig.rest.ssrBaseUrl) || this.appConfig.ssr.replaceRestUrl);
   }
 
   private saveAppConfigForCSR(): void {

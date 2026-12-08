@@ -420,6 +420,17 @@ export class AuthService {
   }
 
   /**
+   * Whether the server rendered the page for the session the browser has now: both anonymous,
+   * or both authenticated with the same token (read by the server from the same cookie).
+   *
+   * @param serverToken the authentication token in the state transferred from the server
+   */
+  public hasSameTokenAsServer(serverToken: AuthTokenInfo): boolean {
+    const browserToken: AuthTokenInfo = this.storage.get(TOKENITEM);
+    return (browserToken?.accessToken ?? null) === (serverToken?.accessToken ?? null);
+  }
+
+  /**
    * Method that checks when the session token from store expires and refreshes it when needed
    */
   public trackTokenExpiration(): void {

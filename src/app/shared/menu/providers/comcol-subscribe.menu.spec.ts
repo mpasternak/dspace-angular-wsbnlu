@@ -33,7 +33,7 @@ describe('SubscribeMenuProvider', () => {
     modalService = jasmine.createSpyObj('modalService', ['open']);
 
     authService = jasmine.createSpyObj('authService', {
-      getAuthenticatedUserFromStore: of({ id: 'mock-user-id' }),
+      getAuthenticatedUserFromStoreIfAuthenticated: of({ id: 'mock-user-id' }),
     });
 
     subscriptionsDataService = jasmine.createSpyObj('subscriptionsDataService', {
@@ -85,6 +85,16 @@ describe('SubscribeMenuProvider', () => {
             done();
           }
         });
+    });
+
+    it('should not check the authorization for anonymous users', () => {
+      authService.getAuthenticatedUserFromStoreIfAuthenticated.and.returnValue(of(null));
+      let sections;
+
+      provider.getSectionsForContext(dso).subscribe((s) => sections = s);
+
+      expect(sections[0].visible).toBeFalse();
+      expect(authorizationService.isAuthorized).not.toHaveBeenCalled();
     });
   });
 });

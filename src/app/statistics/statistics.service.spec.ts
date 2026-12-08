@@ -5,6 +5,10 @@ import { SearchOptions } from '@dspace/core/shared/search/models/search-options.
 import { HALEndpointServiceStub } from '@dspace/core/testing/hal-endpoint-service.stub';
 import { getMockRequestService } from '@dspace/core/testing/request.service.mock';
 import isEqual from 'lodash/isEqual';
+import {
+  BehaviorSubject,
+  of,
+} from 'rxjs';
 
 import { StatisticsService } from './statistics.service';
 
@@ -18,6 +22,9 @@ describe('StatisticsService', () => {
     return new StatisticsService(
       requestService,
       halService,
+      { isStable: of(true) } as any,
+      { tokenInitialized$: new BehaviorSubject(true) } as any,
+      { runOutsideAngular: (fn: () => any) => fn() } as any,
     );
   }
 

@@ -41,6 +41,7 @@ import {
 import { CoreState } from '../core-state.model';
 import { AuthorizationDataService } from '../data/feature-authorization/authorization-data.service';
 import { RequestActionTypes } from '../data/request.actions';
+import { ServerResponseReplayService } from '../data/server-response-replay.service';
 import { EPerson } from '../eperson/models/eperson.model';
 import { StoreActionTypes } from '../ngrx/type';
 import { NotificationsActionTypes } from '../notification-system/notifications.actions';
@@ -100,6 +101,7 @@ export function errorToAuthAction$<T extends AuthErrorActionsWithErrorPayload>(a
 @Injectable()
 export class AuthEffects {
   private readonly appConfig: AppConfig = inject(APP_CONFIG);
+  private readonly serverResponseReplay = inject(ServerResponseReplayService);
   /**
    * Authenticate user.
    * @method authenticate
@@ -199,6 +201,8 @@ export class AuthEffects {
         map((response: AuthStatus) => {
           if (response.authenticated) {
             this.authService.setExternalAuthStatus(true);
+            // the session changes: responses rendered by the server for the anonymous user are void
+            this.serverResponseReplay.stop();
             this.authorizationsService.invalidateAuthorizationsRequestCache();
             return new RetrieveTokenAction();
           } else {
@@ -254,12 +258,18 @@ export class AuthEffects {
     })), { dispatch: false });
 
   /**
-   * When the store is rehydrated in the browser, invalidate all cache hits regarding the
-   * authorizations endpoint, to be sure to have consistent responses after a login with external idp
+   * When the store is rehydrated in the browser with the state of a different session than the
+   * browser has (e.g. the token in the cookie changed or expired), invalidate all cache hits
+   * regarding the authorizations endpoint: they were computed for the wrong user.
    *
+   * When the session is the same, the authorizations the server just retrieved are still valid,
+   * so they're not requested again. A login with an external idp is detected later by
+   * {@link checkTokenCookie$}, which invalidates the authorizations itself.
    */
   invalidateAuthorizationsRequestCache$ = createEffect(() => this.actions$
     .pipe(ofType(StoreActionTypes.REHYDRATE),
+      filter((action: Action & { payload?: { core?: CoreState } }) =>
+        !this.authService.hasSameTokenAsServer(action.payload?.core?.auth?.authToken)),
       tap(() => this.authorizationsService.invalidateAuthorizationsRequestCache()),
     ), { dispatch: false });
 

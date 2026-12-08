@@ -6,8 +6,11 @@
  * http://www.dspace.org/license/
  */
 import {
+  ApplicationRef,
   Inject,
+  inject,
   Injectable,
+  NgZone,
   TransferState,
 } from '@angular/core';
 import {
@@ -22,27 +25,43 @@ import {
 import { BuildConfig } from '@dspace/config/build-config.interface';
 import { extendEnvironmentWithAppConfig } from '@dspace/config/config.util';
 import { DefaultAppConfig } from '@dspace/config/default-app-config';
+import { AuthActionTypes } from '@dspace/core/auth/auth.actions';
 import { AuthService } from '@dspace/core/auth/auth.service';
+import { AuthMethod } from '@dspace/core/auth/models/auth.method';
+import { AuthMethodType } from '@dspace/core/auth/models/auth.method-type';
 import { OrejimeService } from '@dspace/core/cookies/orejime.service';
 import { coreSelector } from '@dspace/core/core.selectors';
 import { CorrelationIdService } from '@dspace/core/correlation-id/correlation-id.service';
 import { RequestService } from '@dspace/core/data/request.service';
 import { RootDataService } from '@dspace/core/data/root-data.service';
+import { ServerResponseReplayService } from '@dspace/core/data/server-response-replay.service';
 import { LocaleService } from '@dspace/core/locale/locale.service';
 import { HeadTagService } from '@dspace/core/metadata/head-tag.service';
 import { StoreActionTypes } from '@dspace/core/ngrx/type';
 import { HALEndpointService } from '@dspace/core/shared/hal-endpoint.service';
-import { isNotEmpty } from '@dspace/shared/utils/empty.util';
+import { LeaveZoneScheduler } from '@dspace/core/utilities/leave-zone.scheduler';
+import {
+  hasValue,
+  isNotEmpty,
+} from '@dspace/shared/utils/empty.util';
+import {
+  Actions,
+  ofType,
+} from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
 import {
+  asyncScheduler,
   firstValueFrom,
   lastValueFrom,
+  merge,
   Subscription,
+  timer,
 } from 'rxjs';
 import {
   filter,
   find,
+  first,
   map,
 } from 'rxjs/operators';
 
@@ -60,12 +79,38 @@ import { StoreAction } from '../../app/store.actions';
 import { environment } from '../../environments/environment';
 
 /**
+ * Authentication methods that can't leave a session cookie of the REST API in the browser.
+ * When only these are enabled, the browser's authentication status check (sent with credentials)
+ * gets the same answer the server got.
+ */
+const METHODS_WITHOUT_SESSION_COOKIE: AuthMethodType[] = [
+  AuthMethodType.Password,
+  AuthMethodType.Ldap,
+  AuthMethodType.Ip,
+];
+
+/**
+ * Upper limit for replaying server responses, in case the app doesn't become stable
+ */
+const SERVER_RESPONSE_REPLAY_MAX_MS = 10000;
+
+/**
  * Performs client-side initialization.
  */
 @Injectable()
 export class BrowserInitService extends InitService {
 
   sub: Subscription;
+
+  /**
+   * Whether the store was rehydrated with the state transferred from the server
+   */
+  private rehydrated = false;
+
+  private readonly serverResponseReplay = inject(ServerResponseReplayService);
+  private readonly appRef = inject(ApplicationRef);
+  private readonly actions$ = inject(Actions);
+  private readonly zone = inject(NgZone);
 
   constructor(
     protected store: Store<AppState>,
@@ -153,6 +198,7 @@ export class BrowserInitService extends InitService {
     if (this.appConfig.ssr.transferState) {
       const state = this.transferState.get<any>(InitService.NGRX_STATE, null);
       this.transferState.remove(InitService.NGRX_STATE);
+      this.startServerResponseReplay(state);
       this.store.dispatch(new StoreAction(StoreActionTypes.REHYDRATE, state));
       return lastValueFrom(
         this.store.select(coreSelector).pipe(
@@ -163,6 +209,40 @@ export class BrowserInitService extends InitService {
     } else {
       return Promise.resolve(true);
     }
+  }
+
+  /**
+   * Let the requests the app sends while it bootstraps on top of the server-rendered page be
+   * answered with the responses the server got for them, see {@link ServerResponseReplayService}.
+   * Only done when the browser has the same session as the server. The replay stops when the app
+   * becomes stable, when the user navigates, or when the authentication changes.
+   *
+   * @param state the state transferred from the server
+   */
+  private startServerResponseReplay(state: any): void {
+    const core = state?.core;
+    if (!hasValue(core) || !this.authService.hasSameTokenAsServer(core.auth?.authToken)) {
+      return;
+    }
+    this.rehydrated = true;
+    const authMethods: AuthMethod[] = core.auth?.authMethods ?? [];
+    const replayCredentialed = isNotEmpty(authMethods) && authMethods.every(
+      (method: AuthMethod) => METHODS_WITHOUT_SESSION_COOKIE.includes(method.authMethodType));
+    this.serverResponseReplay.start(core['data/request'], replayCredentialed);
+
+    merge(
+      this.appRef.isStable.pipe(filter((stable: boolean) => stable)),
+      this.router.events.pipe(filter((event) => event instanceof NavigationStart && (event as NavigationStart).id > 1)),
+      this.actions$.pipe(ofType(
+        AuthActionTypes.AUTHENTICATE,
+        AuthActionTypes.AUTHENTICATED_ERROR,
+        AuthActionTypes.RETRIEVE_TOKEN,
+        AuthActionTypes.REFRESH_TOKEN,
+        AuthActionTypes.LOG_OUT,
+      )),
+      // outside of Angular's zone, otherwise the timer itself would keep the app from becoming stable
+      timer(SERVER_RESPONSE_REPLAY_MAX_MS, new LeaveZoneScheduler(this.zone, asyncScheduler)),
+    ).pipe(first()).subscribe(() => this.serverResponseReplay.stop());
   }
 
   private trackAuthTokenExpiration(): void {
@@ -233,8 +313,11 @@ export class BrowserInitService extends InitService {
    */
   protected listenForRouteChanges(): void {
     // we'll always be too late for the first NavigationStart event with the router subscribe below,
-    // so this statement is for the very first route operation.
-    this.rootDataService.invalidateRootCache();
+    // so this statement is for the very first route operation. When the store was rehydrated, the
+    // server has just retrieved the root endpoint for this route, so there's no need to check again.
+    if (!this.rehydrated) {
+      this.rootDataService.invalidateRootCache();
+    }
 
     this.router.events.pipe(
       filter(event => event instanceof NavigationStart),

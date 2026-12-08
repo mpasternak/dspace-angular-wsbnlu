@@ -1,19 +1,36 @@
-import { Injectable } from '@angular/core';
+import {
+  ApplicationRef,
+  Injectable,
+  NgZone,
+} from '@angular/core';
 import { RequestService } from '@dspace/core/data/request.service';
 import { RestRequest } from '@dspace/core/data/rest-request.model';
 import { DSpaceObject } from '@dspace/core/shared/dspace-object.model';
 import { HALEndpointService } from '@dspace/core/shared/hal-endpoint.service';
 import { SearchOptions } from '@dspace/core/shared/search/models/search-options.model';
+import { XSRFService } from '@dspace/core/xsrf/xsrf.service';
 import {
   hasValue,
   isNotEmpty,
 } from '@dspace/shared/utils/empty.util';
 import {
+  combineLatest,
+  Observable,
+  race,
+} from 'rxjs';
+import {
+  first,
   map,
+  switchMap,
   take,
 } from 'rxjs/operators';
 
 import { TrackRequest } from './track-request.model';
+
+/**
+ * How long a statistics event waits at most for the app to become stable or the browser to be idle
+ */
+const MAX_DELAY_MS = 5000;
 
 /**
  * The statistics service
@@ -24,15 +41,61 @@ export class StatisticsService {
   constructor(
     protected requestService: RequestService,
     protected halService: HALEndpointService,
+    protected appRef: ApplicationRef,
+    protected xsrfService: XSRFService,
+    protected zone: NgZone,
   ) {
   }
 
+  /**
+   * Send the event once the page has been rendered, so that statistics never compete with the
+   * requests the page needs. The event is sent outside of Angular's zone, so it doesn't keep the app
+   * from becoming stable either. It also waits for the XSRF token, without which the POST request
+   * would not be sent at all.
+   */
   private sendEvent(linkPath: string, body: any) {
     const requestId = this.requestService.generateRequestId();
-    this.halService.getEndpoint(linkPath).pipe(
-      map((endpoint: string) => new TrackRequest(requestId, endpoint, JSON.stringify(body))),
-      take(1), // otherwise the previous events will fire again
-    ).subscribe((request: RestRequest) => this.requestService.send(request));
+    this.zone.runOutsideAngular(() => {
+      this.pageRendered$().pipe(
+        switchMap(() => this.halService.getEndpoint(linkPath)),
+        map((endpoint: string) => new TrackRequest(requestId, endpoint, JSON.stringify(body))),
+        take(1), // otherwise the previous events will fire again
+      ).subscribe((request: RestRequest) => this.zone.runOutsideAngular(() => this.requestService.send(request)));
+    });
+  }
+
+  /**
+   * Emits once the XSRF token has been initialized and either the app is stable or the browser
+   * has been idle (at the latest after {@link MAX_DELAY_MS}). The app doesn't always become stable
+   * (e.g. when some component polls), hence the idle callback.
+   */
+  private pageRendered$(): Observable<unknown> {
+    return combineLatest([
+      race(
+        this.appRef.isStable.pipe(first((stable: boolean) => stable)),
+        this.browserIdle$(),
+      ),
+      this.xsrfService.tokenInitialized$.pipe(first((initialized: boolean) => initialized)),
+    ]).pipe(take(1));
+  }
+
+  /**
+   * Emits once, when the browser is idle, or after {@link MAX_DELAY_MS} where idle callbacks are
+   * not supported
+   */
+  private browserIdle$(): Observable<void> {
+    return new Observable<void>((subscriber) => {
+      const done = () => {
+        subscriber.next();
+        subscriber.complete();
+      };
+      if (typeof requestIdleCallback === 'function') {
+        const handle = requestIdleCallback(done, { timeout: MAX_DELAY_MS });
+        return () => cancelIdleCallback(handle);
+      }
+      const handle = setTimeout(done, MAX_DELAY_MS);
+      return () => clearTimeout(handle);
+    });
   }
 
   /**

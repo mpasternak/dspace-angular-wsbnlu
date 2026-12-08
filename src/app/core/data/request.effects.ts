@@ -1,4 +1,5 @@
 import {
+  inject,
   Injectable,
   Injector,
 } from '@angular/core';
@@ -12,6 +13,7 @@ import {
   createEffect,
   ofType,
 } from '@ngrx/effects';
+import { of } from 'rxjs';
 import {
   catchError,
   filter,
@@ -39,9 +41,12 @@ import { RequestService } from './request.service';
 import { RequestEntry } from './request-entry.model';
 import { RequestError } from './request-error.model';
 import { RestRequestWithResponseParser } from './rest-request-with-response-parser.model';
+import { ServerResponseReplayService } from './server-response-replay.service';
 
 @Injectable()
 export class RequestEffects {
+
+  private readonly serverResponseReplay = inject(ServerResponseReplayService);
 
   execute = createEffect(() => this.actions$.pipe(
     ofType(RequestActionTypes.EXECUTE),
@@ -57,6 +62,12 @@ export class RequestEffects {
     filter(([entry, tokenInitialized]: [RequestEntry, boolean]) => entry.request.method === RestRequestMethod.GET || tokenInitialized === true),
     map(([entry, tokenInitialized]: [RequestEntry, boolean]) => entry.request),
     mergeMap((request: RestRequestWithResponseParser) => {
+      // Right after server-side rendering, complete the request with the response the server
+      // already got for it, instead of sending it again
+      const replayed = this.serverResponseReplay.replay(request);
+      if (hasValue(replayed)) {
+        return of(replayed);
+      }
       let body = request.body;
       if (isNotEmpty(request.body) && !request.isMultipart) {
         const serializer = new DSpaceSerializer(getClassForType(request.body.type));

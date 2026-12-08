@@ -71,6 +71,10 @@ export class AuthServiceStub {
     return this.token;
   }
 
+  public hasSameTokenAsServer(serverToken: AuthTokenInfo): boolean {
+    return serverToken?.accessToken === this.token?.accessToken;
+  }
+
   public hasValidAuthenticationToken(): Observable<AuthTokenInfo> {
     return of(this.token);
   }

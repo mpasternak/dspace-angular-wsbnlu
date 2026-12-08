@@ -471,13 +471,25 @@ describe('AuthEffects', () => {
   });
 
   describe('invalidateAuthorizationsRequestCache$', () => {
-    it('should call invalidateAuthorizationsRequestCache method in response to a REHYDRATE action', (done) => {
-      actions = of({ type: StoreActionTypes.REHYDRATE });
+    beforeEach(() => {
+      authorizationService.invalidateAuthorizationsRequestCache.calls.reset();
+    });
+
+    it('should call invalidateAuthorizationsRequestCache method in response to a REHYDRATE action with a state of another session', (done) => {
+      actions = of({ type: StoreActionTypes.REHYDRATE, payload: { core: { auth: { authToken: undefined } } } });
 
       authEffects.invalidateAuthorizationsRequestCache$.subscribe(() => {
         expect((authEffects as  any).authorizationsService.invalidateAuthorizationsRequestCache).toHaveBeenCalled();
         done();
       });
     });
+
+    it('should not call invalidateAuthorizationsRequestCache method in response to a REHYDRATE action with a state of the same session', fakeAsync(() => {
+      actions = of({ type: StoreActionTypes.REHYDRATE, payload: { core: { auth: { authToken: token } } } });
+
+      authEffects.invalidateAuthorizationsRequestCache$.subscribe();
+      tick(1000);
+      expect((authEffects as  any).authorizationsService.invalidateAuthorizationsRequestCache).not.toHaveBeenCalled();
+    }));
   });
 });
