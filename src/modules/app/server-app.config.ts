@@ -51,6 +51,7 @@ import {
   StoreModule,
 } from '@ngrx/store';
 import {
+  provideMissingTranslationHandler,
   provideTranslateService,
   TranslateLoader,
 } from '@ngx-translate/core';
@@ -63,6 +64,7 @@ import { MatomoTracker } from 'ngx-matomo-client';
 
 import { commonAppConfig } from '../../app/app.config';
 import { storeModuleConfig } from '../../app/app.reducer';
+import { MissingTranslationHelper } from '../../app/shared/translate/missing-translation.helper';
 import { Angulartics2DSpace } from '../../app/statistics/angulartics/dspace-provider';
 import { MockMatomoTracker } from '../../app/statistics/mock-matomo-tracker';
 import { ServerSubmissionService } from '../../app/submission/server-submission.service';
@@ -92,6 +94,9 @@ export const serverAppConfig: ApplicationConfig = mergeApplicationConfig({
         useFactory: createTranslateLoader,
         deps: [DOCUMENT],
       },
+      // Same as in the browser: otherwise the server renders the key instead of the default
+      // (e.g. search facet values show as "search.filters.author.<value>") until hydration.
+      missingTranslationHandler: provideMissingTranslationHandler(MissingTranslationHelper),
     }),
     ...ServerInitService.providers(),
     { provide: APP_ID, useValue: 'dspace-angular' },
