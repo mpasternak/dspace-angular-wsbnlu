@@ -11,6 +11,7 @@ import { Subject } from 'rxjs';
 import {
   debounceTime,
   distinctUntilChanged,
+  filter,
   takeUntil,
 } from 'rxjs/operators';
 
@@ -50,6 +51,10 @@ export class DebounceDirective implements OnInit, OnDestroy {
    */
   ngOnInit() {
     this.model.valueChanges.pipe(
+      // Only changes made by the user start the timer. NgModel also emits its initial value; a
+      // pending debounce timer for it kept the app from becoming stable for dsDebounce ms, which
+      // delayed every server-side render with a search sidebar (facet inputs) by ~500 ms.
+      filter(() => this.model.dirty),
       debounceTime(this.dsDebounce),
       distinctUntilChanged(),
       takeUntil(this.subject),  // todo: check if this is ok
