@@ -2,10 +2,12 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./out-tsc/app",
-    "types": ["grecaptcha"]
+    "types": ["node", "grecaptcha"]
   },
   "files": [
     "src/main.browser.ts",
+    "src/main.server.ts",
+    "server.ts",
     "src/polyfills.ts"
   ],
   "include": [

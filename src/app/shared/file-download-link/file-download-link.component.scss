@@ -1,3 +1,5 @@
+@import 'src/styles/_variables.scss';
+@import 'src/styles/_mixins.scss';
 .request-a-copy-access-icon {
   color: var(--bs-success);
 }

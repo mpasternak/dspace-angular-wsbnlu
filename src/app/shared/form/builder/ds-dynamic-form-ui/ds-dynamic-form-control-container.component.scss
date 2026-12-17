@@ -1,3 +1,5 @@
+@import 'src/styles/_variables.scss';
+@import 'src/styles/_mixins.scss';
 :host ::ng-deep {
   // For proper scoping, do not include the .css file suffix here
   @import "../../form.component";

@@ -65,7 +65,7 @@ import { TranslateServerLoader } from '../../ngx-translate-loaders/translate-ser
 import { ServerInitService } from './server-init.service';
 
 export function createTranslateLoader(transferState: TransferState) {
-  return new TranslateServerLoader(transferState, 'dist/server/assets/i18n/', '.json');
+  return new TranslateServerLoader(transferState, 'dist/browser/assets/i18n/', '.json');
 }
 
 export const serverAppConfig: ApplicationConfig = mergeApplicationConfig({

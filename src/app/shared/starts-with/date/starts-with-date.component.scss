@@ -1,3 +1,5 @@
+@import 'src/styles/_variables.scss';
+@import 'src/styles/_mixins.scss';
 // temporary fix for bootstrap 4 beta btn color issue
 .btn-secondary {
   background-color: var(--bs-input-bg);

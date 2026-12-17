@@ -1,3 +1,5 @@
+@import 'src/styles/_variables.scss';
+@import 'src/styles/_mixins.scss';
 input[type="text"] {
   margin-top: calc(-0.45 * var(--bs-font-size-base));
   background-color: #fff !important;

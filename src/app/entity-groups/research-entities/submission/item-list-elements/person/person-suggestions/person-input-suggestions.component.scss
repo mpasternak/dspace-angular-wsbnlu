@@ -1,3 +1,5 @@
+@import 'src/styles/_variables.scss';
+@import 'src/styles/_mixins.scss';
 form {
     &:before {
         pointer-events: none; // prevent the icon from ‘catching‘ the click

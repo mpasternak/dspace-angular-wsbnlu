@@ -45,3 +45,4 @@ junit.xml
 
 ## ignore the auto-generated decorator registries
 decorator-registries/
+.esbuild-gen
