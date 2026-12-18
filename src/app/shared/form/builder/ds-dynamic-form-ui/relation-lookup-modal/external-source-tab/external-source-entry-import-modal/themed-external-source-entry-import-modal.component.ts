@@ -13,7 +13,7 @@ export class ThemedExternalSourceEntryImportModalComponent extends ThemedCompone
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../../../../../themes/${themeName}/app/shared/form/builder/ds-dynamic-form-ui/relation-lookup-modal/external-source-tab/external-source-entry-import-modal/external-source-entry-import-modal.component`);
+    return import(`../../../../../../../../themes/${themeName}/app/shared/form/builder/ds-dynamic-form-ui/relation-lookup-modal/external-source-tab/external-source-entry-import-modal/external-source-entry-import-modal.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

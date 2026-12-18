@@ -16,7 +16,7 @@ export class ThemedNavbarComponent  extends ThemedComponent<NavbarComponent> {
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../themes/${themeName}/app/navbar/navbar.component`);
+    return import(`../../themes/${themeName}/app/navbar/navbar.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

@@ -32,7 +32,7 @@ export class ThemedCollectionDropdownComponent extends ThemedComponent<Collectio
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/shared/collection-dropdown/collection-dropdown.component`);
+    return import(`../../../themes/${themeName}/app/shared/collection-dropdown/collection-dropdown.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

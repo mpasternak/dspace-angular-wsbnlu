@@ -37,7 +37,7 @@ export class ThemedThumbnailComponent extends ThemedComponent<ThumbnailComponent
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../themes/${themeName}/app/thumbnail/thumbnail.component`);
+    return import(`../../themes/${themeName}/app/thumbnail/thumbnail.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

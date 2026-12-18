@@ -25,7 +25,7 @@ export class ThemedDsoEditMetadataComponent extends ThemedComponent<DsoEditMetad
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/dso-shared/dso-edit-metadata/dso-edit-metadata.component`);
+    return import(`../../../themes/${themeName}/app/dso-shared/dso-edit-metadata/dso-edit-metadata.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

@@ -27,7 +27,7 @@ export class ThemedSearchSettingsComponent extends ThemedComponent<SearchSetting
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../themes/${themeName}/app/shared/search/search-settings/search-settings.component`);
+    return import(`../../../../themes/${themeName}/app/shared/search/search-settings/search-settings.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

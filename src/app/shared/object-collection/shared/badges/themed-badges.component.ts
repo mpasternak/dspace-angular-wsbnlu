@@ -27,7 +27,7 @@ export class ThemedBadgesComponent extends ThemedComponent<BadgesComponent> {
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../../themes/${themeName}/app/shared/object-collection/shared/badges/badges.component`);
+    return import(`../../../../../themes/${themeName}/app/shared/object-collection/shared/badges/badges.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

@@ -51,7 +51,7 @@ export class ThemedEmailRequestCopyComponent extends ThemedComponent<EmailReques
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/request-copy/email-request-copy/email-request-copy.component`);
+    return import(`../../../themes/${themeName}/app/request-copy/email-request-copy/email-request-copy.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

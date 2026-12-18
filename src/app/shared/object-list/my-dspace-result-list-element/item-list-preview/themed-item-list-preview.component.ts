@@ -35,7 +35,7 @@ export class ThemedItemListPreviewComponent extends ThemedComponent<ItemListPrev
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../../themes/${themeName}/app/shared/object-list/my-dspace-result-list-element/item-list-preview/item-list-preview.component`);
+    return import(`../../../../../themes/${themeName}/app/shared/object-list/my-dspace-result-list-element/item-list-preview/item-list-preview.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

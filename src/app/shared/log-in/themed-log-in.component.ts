@@ -31,7 +31,7 @@ export class ThemedLogInComponent extends ThemedComponent<LogInComponent> {
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/shared/log-in/log-in.component`);
+    return import(`../../../themes/${themeName}/app/shared/log-in/log-in.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

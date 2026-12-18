@@ -35,7 +35,7 @@ export class ThemedLoadingComponent extends ThemedComponent<LoadingComponent> {
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/shared/loading/loading.component`);
+    return import(`../../../themes/${themeName}/app/shared/loading/loading.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

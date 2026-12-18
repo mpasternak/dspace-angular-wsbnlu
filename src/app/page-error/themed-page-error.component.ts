@@ -17,7 +17,7 @@ export class ThemedPageErrorComponent extends ThemedComponent<PageErrorComponent
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../themes/${themeName}/app/page-error/page-error.component`);
+    return import(`../../themes/${themeName}/app/page-error/page-error.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

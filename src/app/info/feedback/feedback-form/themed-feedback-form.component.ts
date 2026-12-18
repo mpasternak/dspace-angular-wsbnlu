@@ -17,7 +17,7 @@ export class ThemedFeedbackFormComponent extends ThemedComponent<FeedbackFormCom
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../themes/${themeName}/app/info/feedback/feedback-form/feedback-form.component`);
+    return import(`../../../../themes/${themeName}/app/info/feedback/feedback-form/feedback-form.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

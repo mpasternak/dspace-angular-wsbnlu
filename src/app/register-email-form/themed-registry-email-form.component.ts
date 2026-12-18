@@ -29,7 +29,7 @@ export class ThemedRegisterEmailFormComponent extends ThemedComponent<RegisterEm
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../themes/${themeName}/app/register-email-form/register-email-form.component`);
+    return import(`../../themes/${themeName}/app/register-email-form/register-email-form.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

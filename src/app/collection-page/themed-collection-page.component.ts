@@ -16,7 +16,7 @@ export class ThemedCollectionPageComponent extends ThemedComponent<CollectionPag
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../themes/${themeName}/app/collection-page/collection-page.component`);
+    return import(`../../themes/${themeName}/app/collection-page/collection-page.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

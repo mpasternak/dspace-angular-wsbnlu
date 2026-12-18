@@ -16,7 +16,7 @@ export class ThemedHeaderComponent extends ThemedComponent<HeaderComponent> {
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../themes/${themeName}/app/header/header.component`);
+    return import(`../../themes/${themeName}/app/header/header.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

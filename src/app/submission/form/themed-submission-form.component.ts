@@ -43,7 +43,7 @@ export class ThemedSubmissionFormComponent extends ThemedComponent<SubmissionFor
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/submission/form/submission-form.component`);
+    return import(`../../../themes/${themeName}/app/submission/form/submission-form.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

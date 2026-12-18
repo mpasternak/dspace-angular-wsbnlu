@@ -17,7 +17,7 @@ export class ThemedGrantRequestCopyComponent extends ThemedComponent<GrantReques
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/request-copy/grant-request-copy/grant-request-copy.component`);
+    return import(`../../../themes/${themeName}/app/request-copy/grant-request-copy/grant-request-copy.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

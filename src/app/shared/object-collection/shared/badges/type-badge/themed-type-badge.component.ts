@@ -24,7 +24,7 @@ export class ThemedTypeBadgeComponent extends ThemedComponent<TypeBadgeComponent
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../../../themes/${themeName}/app/shared/object-collection/shared/badges/type-badge/type-badge.component`);
+    return import(`../../../../../../themes/${themeName}/app/shared/object-collection/shared/badges/type-badge/type-badge.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

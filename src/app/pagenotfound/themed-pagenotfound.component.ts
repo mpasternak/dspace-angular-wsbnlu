@@ -17,7 +17,7 @@ export class ThemedPageNotFoundComponent extends ThemedComponent<PageNotFoundCom
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../themes/${themeName}/app/pagenotfound/pagenotfound.component`);
+    return import(`../../themes/${themeName}/app/pagenotfound/pagenotfound.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

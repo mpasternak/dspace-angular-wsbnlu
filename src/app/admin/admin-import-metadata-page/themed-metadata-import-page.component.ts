@@ -16,7 +16,7 @@ export class ThemedMetadataImportPageComponent extends ThemedComponent<MetadataI
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/admin/admin-import-metadata-page/metadata-import-page.component`);
+    return import(`../../../themes/${themeName}/app/admin/admin-import-metadata-page/metadata-import-page.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

@@ -17,7 +17,7 @@ export class ThemedAdminSearchPageComponent extends ThemedComponent<AdminSearchP
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/admin/admin-search-page/admin-search-page.component`);
+    return import(`../../../themes/${themeName}/app/admin/admin-search-page/admin-search-page.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

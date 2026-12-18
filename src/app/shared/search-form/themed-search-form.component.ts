@@ -55,7 +55,7 @@ export class ThemedSearchFormComponent extends ThemedComponent<SearchFormCompone
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/shared/search-form/search-form.component`);
+    return import(`../../../themes/${themeName}/app/shared/search-form/search-form.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

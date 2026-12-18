@@ -47,7 +47,7 @@ export class ThemedDynamicLookupRelationExternalSourceTabComponent extends Theme
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../../../../themes/${themeName}/app/shared/form/builder/ds-dynamic-form-ui/relation-lookup-modal/external-source-tab/dynamic-lookup-relation-external-source-tab.component`);
+    return import(`../../../../../../../themes/${themeName}/app/shared/form/builder/ds-dynamic-form-ui/relation-lookup-modal/external-source-tab/dynamic-lookup-relation-external-source-tab.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

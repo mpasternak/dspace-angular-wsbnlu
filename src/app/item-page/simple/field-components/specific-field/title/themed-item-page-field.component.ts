@@ -27,7 +27,7 @@ export class ThemedItemPageTitleFieldComponent extends ThemedComponent<ItemPageT
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../../../themes/${themeName}/app/item-page/simple/field-components/specific-field/title/item-page-title-field.component`);
+    return import(`../../../../../../themes/${themeName}/app/item-page/simple/field-components/specific-field/title/item-page-title-field.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

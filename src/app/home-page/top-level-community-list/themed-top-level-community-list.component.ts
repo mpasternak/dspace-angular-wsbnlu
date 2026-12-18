@@ -15,7 +15,7 @@ export class ThemedTopLevelCommunityListComponent extends ThemedComponent<TopLev
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/home-page/top-level-community-list/top-level-community-list.component`);
+    return import(`../../../themes/${themeName}/app/home-page/top-level-community-list/top-level-community-list.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

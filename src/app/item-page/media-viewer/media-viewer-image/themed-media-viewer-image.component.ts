@@ -31,7 +31,7 @@ export class ThemedMediaViewerImageComponent extends ThemedComponent<MediaViewer
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../themes/${themeName}/app/item-page/media-viewer/media-viewer-image/media-viewer-image.component`);
+    return import(`../../../../themes/${themeName}/app/item-page/media-viewer/media-viewer-image/media-viewer-image.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

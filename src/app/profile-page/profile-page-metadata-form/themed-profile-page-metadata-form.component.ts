@@ -27,7 +27,7 @@ export class ThemedProfilePageMetadataFormComponent extends ThemedComponent<Prof
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/profile-page/profile-page-metadata-form/profile-page-metadata-form.component`);
+    return import(`../../../themes/${themeName}/app/profile-page/profile-page-metadata-form/profile-page-metadata-form.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

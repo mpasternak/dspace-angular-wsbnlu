@@ -21,6 +21,7 @@ import {
 import {
   BehaviorSubject,
   combineLatest,
+  defer,
   from as fromPromise,
   Observable,
   of,
@@ -178,7 +179,8 @@ export abstract class ThemedComponent<T extends object> implements AfterViewInit
    */
   private resolveThemedComponent(themeName?: string, checkedThemeNames: string[] = []): Observable<any> {
     if (isNotEmpty(themeName)) {
-      return fromPromise(this.importThemedComponent(themeName)).pipe(
+      // defer(): esbuild's glob import throws synchronously for a theme without this component
+      return defer(() => this.importThemedComponent(themeName)).pipe(
         tap(() => this.usedTheme = themeName),
         catchError(() => {
           // Try the next ancestor theme instead

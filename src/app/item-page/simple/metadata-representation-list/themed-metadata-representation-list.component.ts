@@ -38,7 +38,7 @@ export class ThemedMetadataRepresentationListComponent extends ThemedComponent<M
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../themes/${themeName}/app/item-page/simple/metadata-representation-list/metadata-representation-list.component`);
+    return import(`../../../../themes/${themeName}/app/item-page/simple/metadata-representation-list/metadata-representation-list.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

@@ -42,7 +42,7 @@ export class ThemedCreateItemParentSelectorComponent extends ThemedComponent<Cre
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../../themes/${themeName}/app/shared/dso-selector/modal-wrappers/create-item-parent-selector/create-item-parent-selector.component`);
+    return import(`../../../../../themes/${themeName}/app/shared/dso-selector/modal-wrappers/create-item-parent-selector/create-item-parent-selector.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

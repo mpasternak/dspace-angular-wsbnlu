@@ -46,7 +46,7 @@ export class ThemedItemDetailPreviewFieldComponent  extends ThemedComponent<Item
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../../../themes/${themeName}/app/shared/object-detail/my-dspace-result-detail-element/item-detail-preview/item-detail-preview-field/item-detail-preview-field.component`);
+    return import(`../../../../../../themes/${themeName}/app/shared/object-detail/my-dspace-result-detail-element/item-detail-preview/item-detail-preview-field/item-detail-preview-field.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

@@ -69,7 +69,7 @@ export class ThemedSearchResultsComponent extends ThemedComponent<SearchResultsC
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../themes/${themeName}/app/shared/search/search-results/search-results.component`);
+    return import(`../../../../themes/${themeName}/app/shared/search/search-results/search-results.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

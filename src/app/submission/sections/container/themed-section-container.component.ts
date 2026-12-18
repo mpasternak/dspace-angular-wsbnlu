@@ -24,7 +24,7 @@ export class ThemedSubmissionSectionContainerComponent extends ThemedComponent<S
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../themes/${themeName}/app/submission/sections/container/section-container.component`);
+    return import(`../../../../themes/${themeName}/app/submission/sections/container/section-container.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

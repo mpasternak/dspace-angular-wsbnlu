@@ -175,7 +175,7 @@ export class ThemedConfigurationSearchPageComponent extends ThemedComponent<Conf
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../themes/${themeName}/app/search-page/configuration-search-page.component`);
+    return import(`../../themes/${themeName}/app/search-page/configuration-search-page.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {
