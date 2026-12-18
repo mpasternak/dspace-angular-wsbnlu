@@ -17,7 +17,7 @@ export class ThemedMyDSpacePageComponent extends ThemedComponent<MyDSpacePageCom
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../themes/${themeName}/app/my-dspace-page/my-dspace-page.component`);
+    return import(`../../themes/${themeName}/app/my-dspace-page/my-dspace-page.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

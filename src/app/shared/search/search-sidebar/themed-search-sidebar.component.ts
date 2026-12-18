@@ -55,7 +55,7 @@ export class ThemedSearchSidebarComponent extends ThemedComponent<SearchSidebarC
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../themes/${themeName}/app/shared/search/search-sidebar/search-sidebar.component`);
+    return import(`../../../../themes/${themeName}/app/shared/search/search-sidebar/search-sidebar.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

@@ -13,7 +13,7 @@ export class ThemedItemStatusComponent extends ThemedComponent<ItemStatusCompone
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../themes/${themeName}/app/item-page/edit-item-page/item-status/item-status.component`);
+    return import(`../../../../themes/${themeName}/app/item-page/edit-item-page/item-status/item-status.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

@@ -95,7 +95,7 @@ export class ThemedSubmissionSectionUploadFileComponent
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../../themes/${themeName}/app/submission/sections/upload/file/section-upload-file.component`);
+    return import(`../../../../../themes/${themeName}/app/submission/sections/upload/file/section-upload-file.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

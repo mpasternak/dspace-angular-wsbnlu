@@ -16,7 +16,7 @@ export class ThemedWorkspaceItemsDeletePageComponent extends ThemedComponent<Wor
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/workspaceitems-edit-page/workspaceitems-delete-page/workspaceitems-delete-page.component`);
+    return import(`../../../themes/${themeName}/app/workspaceitems-edit-page/workspaceitems-delete-page/workspaceitems-delete-page.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

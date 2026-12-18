@@ -24,7 +24,7 @@ export class ThemedMyDSpaceStatusBadgeComponent extends ThemedComponent<MyDSpace
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../../../themes/${themeName}/app/shared/object-collection/shared/badges/my-dspace-status-badge/my-dspace-status-badge.component`);
+    return import(`../../../../../../themes/${themeName}/app/shared/object-collection/shared/badges/my-dspace-status-badge/my-dspace-status-badge.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

@@ -17,7 +17,7 @@ export class ThemedEditItemSelectorComponent
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../../themes/${themeName}/app/shared/dso-selector/modal-wrappers/edit-item-selector/edit-item-selector.component`);
+    return import(`../../../../../themes/${themeName}/app/shared/dso-selector/modal-wrappers/edit-item-selector/edit-item-selector.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

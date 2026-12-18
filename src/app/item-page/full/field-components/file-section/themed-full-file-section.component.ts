@@ -25,7 +25,7 @@ export class ThemedFullFileSectionComponent extends ThemedComponent<FullFileSect
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../../themes/${themeName}/app/item-page/full/field-components/file-section/full-file-section.component`);
+    return import(`../../../../../themes/${themeName}/app/item-page/full/field-components/file-section/full-file-section.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

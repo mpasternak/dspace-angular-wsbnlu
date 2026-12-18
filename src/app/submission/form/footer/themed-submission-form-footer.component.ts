@@ -20,7 +20,7 @@ export class ThemedSubmissionFormFooterComponent extends ThemedComponent<Submiss
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../themes/${themeName}/app/submission/form/footer/submission-form-footer.component`);
+    return import(`../../../../themes/${themeName}/app/submission/form/footer/submission-form-footer.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

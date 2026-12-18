@@ -19,6 +19,7 @@ cd "$root"
 if [ "$cache" = cold ]; then rm -rf dist .angular/cache; else rm -rf dist; fi
 
 if [ "$heap" = default ]; then node_opts=""; else node_opts="--max-old-space-size=$heap"; fi
+node_opts="$node_opts ${EXTRA_NODE_OPTS:-}"  # e.g. --trace-gc
 
 python3 "$benchdir/sample.py" "$cg" "$peakfile.sample" &
 sampler=$!

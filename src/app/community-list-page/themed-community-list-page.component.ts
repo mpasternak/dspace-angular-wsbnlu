@@ -16,7 +16,7 @@ export class ThemedCommunityListPageComponent extends ThemedComponent<CommunityL
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../themes/${themeName}/app/community-list-page/community-list-page.component`);
+    return import(`../../themes/${themeName}/app/community-list-page/community-list-page.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

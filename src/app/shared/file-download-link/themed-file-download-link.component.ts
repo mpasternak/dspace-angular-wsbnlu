@@ -43,7 +43,7 @@ export class ThemedFileDownloadLinkComponent extends ThemedComponent<FileDownloa
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/shared/file-download-link/file-download-link.component`);
+    return import(`../../../themes/${themeName}/app/shared/file-download-link/file-download-link.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

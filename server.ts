@@ -14,6 +14,7 @@
  * from your application's main.server.ts file, as seen below with the
  * import for `ngExpressEngine`.
  */
+import './src/esm-shims.server';
 import 'reflect-metadata';
 import 'zone.js/node';
 
@@ -68,12 +69,14 @@ const DIST_FOLDER = join(process.cwd(), 'dist/browser');
 // Set path fir IIIF viewer.
 const IIIF_VIEWER = join(process.cwd(), 'dist/iiif');
 
-const indexHtml = join(DIST_FOLDER, 'index.html');
+// The application builder names the browser index index.csr.html when SSR is enabled.
+const INDEX_FILE = 'index.csr.html';
+const indexHtml = join(DIST_FOLDER, INDEX_FILE);
 
 const cookieParser = require('cookie-parser');
 
 const configJson = join(DIST_FOLDER, 'assets/config.json');
-const hashedFileMapping = new ServerHashedFileMapping(DIST_FOLDER, 'index.html');
+const hashedFileMapping = new ServerHashedFileMapping(DIST_FOLDER, INDEX_FILE);
 const appConfig: AppConfig = buildAppConfig(configJson, hashedFileMapping);
 appConfig.themes.forEach(themeConfig => hashedFileMapping.addThemeStyle(themeConfig.name, themeConfig.prefetch));
 hashedFileMapping.save();

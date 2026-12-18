@@ -33,7 +33,7 @@ export class ThemedSearchFiltersComponent extends ThemedComponent<SearchFiltersC
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../themes/${themeName}/app/shared/search/search-filters/search-filters.component`);
+    return import(`../../../../themes/${themeName}/app/shared/search/search-filters/search-filters.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

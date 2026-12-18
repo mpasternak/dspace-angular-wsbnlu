@@ -32,7 +32,7 @@ export class ThemedComcolPageContentComponent extends ThemedComponent<ComcolPage
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../themes/${themeName}/app/shared/comcol/comcol-page-content/comcol-page-content.component`);
+    return import(`../../../../themes/${themeName}/app/shared/comcol/comcol-page-content/comcol-page-content.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

@@ -24,7 +24,7 @@ export class ThemedAccessStatusBadgeComponent extends ThemedComponent<AccessStat
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../../../themes/${themeName}/app/shared/object-collection/shared/badges/access-status-badge/access-status-badge.component`);
+    return import(`../../../../../../themes/${themeName}/app/shared/object-collection/shared/badges/access-status-badge/access-status-badge.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

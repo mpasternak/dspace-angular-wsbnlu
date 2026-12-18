@@ -17,7 +17,7 @@ export class ThemedSearchPageComponent extends ThemedComponent<SearchPageCompone
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../themes/${themeName}/app/search-page/search-page.component`);
+    return import(`../../themes/${themeName}/app/search-page/search-page.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

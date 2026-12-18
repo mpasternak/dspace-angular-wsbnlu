@@ -28,7 +28,7 @@ export class ThemedRootComponent extends ThemedComponent<RootComponent> {
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../themes/${themeName}/app/root/root.component`);
+    return import(`../../themes/${themeName}/app/root/root.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

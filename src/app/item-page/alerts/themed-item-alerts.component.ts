@@ -24,7 +24,7 @@ export class ThemedItemAlertsComponent extends ThemedComponent<ItemAlertsCompone
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/item-page/alerts/item-alerts.component`);
+    return import(`../../../themes/${themeName}/app/item-page/alerts/item-alerts.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

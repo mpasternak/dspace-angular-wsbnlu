@@ -17,7 +17,7 @@ export class ThemedEndUserAgreementComponent extends ThemedComponent<EndUserAgre
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/info/end-user-agreement/end-user-agreement.component`);
+    return import(`../../../themes/${themeName}/app/info/end-user-agreement/end-user-agreement.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

@@ -14,7 +14,7 @@ export class ThemedHomePageComponent extends ThemedComponent<HomePageComponent> 
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../themes/${themeName}/app/home-page/home-page.component`);
+    return import(`../../themes/${themeName}/app/home-page/home-page.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

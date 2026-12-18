@@ -17,7 +17,7 @@ export class ThemedCreateCommunityParentSelectorComponent
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../../themes/${themeName}/app/shared/dso-selector/modal-wrappers/create-community-parent-selector/create-community-parent-selector.component`);
+    return import(`../../../../../themes/${themeName}/app/shared/dso-selector/modal-wrappers/create-community-parent-selector/create-community-parent-selector.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

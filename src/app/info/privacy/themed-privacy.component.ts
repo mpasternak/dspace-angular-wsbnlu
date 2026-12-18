@@ -16,7 +16,7 @@ export class ThemedPrivacyComponent extends ThemedComponent<PrivacyComponent> {
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/info/privacy/privacy.component`);
+    return import(`../../../themes/${themeName}/app/info/privacy/privacy.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

@@ -22,7 +22,7 @@ export class ThemedFileSectionComponent extends ThemedComponent<FileSectionCompo
     }
 
     protected importThemedComponent(themeName: string): Promise<any> {
-      return import(`../../../../../themes/${themeName}/app/item-page/simple/field-components/file-section/file-section.component`);
+      return import(`../../../../../themes/${themeName}/app/item-page/simple/field-components/file-section/file-section.component.ts`);
     }
 
     protected importUnthemedComponent(): Promise<any> {

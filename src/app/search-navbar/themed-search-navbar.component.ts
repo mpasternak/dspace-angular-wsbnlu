@@ -14,7 +14,7 @@ export class ThemedSearchNavbarComponent extends ThemedComponent<SearchNavbarCom
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../themes/${themeName}/app/search-navbar/search-navbar.component`);
+    return import(`../../themes/${themeName}/app/search-navbar/search-navbar.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

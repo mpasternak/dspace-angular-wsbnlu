@@ -34,7 +34,7 @@ export class ThemedUserMenuComponent extends ThemedComponent<UserMenuComponent>{
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import((`../../../../themes/${themeName}/app/shared/auth-nav-menu/user-menu/user-menu.component`));
+    return import((`../../../../themes/${themeName}/app/shared/auth-nav-menu/user-menu/user-menu.component.ts`));
   }
 
   protected importUnthemedComponent(): Promise<any> {

@@ -61,7 +61,7 @@ export class ThemedDynamicLookupRelationSearchTabComponent extends ThemedCompone
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../../../../../themes/${themeName}/app/shared/form/builder/ds-dynamic-form-ui/relation-lookup-modal/search-tab/dynamic-lookup-relation-search-tab.component`);
+    return import(`../../../../../../../themes/${themeName}/app/shared/form/builder/ds-dynamic-form-ui/relation-lookup-modal/search-tab/dynamic-lookup-relation-search-tab.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

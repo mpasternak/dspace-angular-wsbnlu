@@ -17,7 +17,7 @@ export class ThemedLangSwitchComponent extends ThemedComponent<LangSwitchCompone
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/shared/lang-switch/lang-switch.component`);
+    return import(`../../../themes/${themeName}/app/shared/lang-switch/lang-switch.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

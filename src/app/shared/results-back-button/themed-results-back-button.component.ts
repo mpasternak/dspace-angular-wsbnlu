@@ -24,7 +24,7 @@ export class ThemedResultsBackButtonComponent extends ThemedComponent<ResultsBac
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../../themes/${themeName}/app/shared/results-back-button/results-back-button.component`);
+    return import(`../../../themes/${themeName}/app/shared/results-back-button/results-back-button.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

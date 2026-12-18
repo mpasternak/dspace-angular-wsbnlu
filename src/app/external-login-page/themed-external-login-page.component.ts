@@ -16,7 +16,7 @@ export class ThemedExternalLoginPageComponent extends ThemedComponent<ExternalLo
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../themes/${themeName}/app/external-login-page/external-login-page.component`);
+    return import(`../../themes/${themeName}/app/external-login-page/external-login-page.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

@@ -17,7 +17,7 @@ export class ThemedPageInternalServerErrorComponent extends ThemedComponent<Page
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../themes/${themeName}/app/page-internal-server-error/page-internal-server-error.component`);
+    return import(`../../themes/${themeName}/app/page-internal-server-error/page-internal-server-error.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {

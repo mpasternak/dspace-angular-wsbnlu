@@ -16,7 +16,7 @@ export class ThemedExternalLoginReviewAccountInfoPageComponent extends ThemedCom
   }
 
   protected importThemedComponent(themeName: string): Promise<any> {
-    return import(`../../themes/${themeName}/app/external-login-review-account-info/external-login-review-account-info-page.component`);
+    return import(`../../themes/${themeName}/app/external-login-review-account-info/external-login-review-account-info-page.component.ts`);
   }
 
   protected importUnthemedComponent(): Promise<any> {
