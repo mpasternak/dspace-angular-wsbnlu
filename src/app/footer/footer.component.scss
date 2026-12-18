@@ -95,8 +95,13 @@
       height: 48px;
       min-width: 120px;
       padding: 8px 14px;
+      gap: .5rem;
       background: #fff;
       border-radius: 8px;
+      color: #222;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
       transition: box-shadow .15s ease, transform .15s ease;
 
       img {

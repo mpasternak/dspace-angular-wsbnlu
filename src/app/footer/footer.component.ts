@@ -31,24 +31,42 @@ import {
 
 import { MarkdownViewerComponent } from '../shared/markdown-viewer/markdown-viewer.component';
 
-/**
- * Serwis indeksujący repozytorium (wiersz „Repozytorium indeksowane w:” w stopce).
- */
+/** Serwis indeksujący repozytorium, pokazywany w stopce jako logo z linkiem. */
 export interface IndexedInService {
   name: string;
-  href: string;
+  url: string;
   logo: string;
+  /** Napis obok logo, gdy logo nie zawiera nazwy serwisu. */
+  label?: string;
 }
 
 /**
- * Serwisy indeksujące WSB-NLU; logo jako lokalne pliki w assets (bez hotlinkowania).
- * href = strona repozytorium w danym serwisie.
+ * Serwisy indeksujące repozytorium WSB-NLU (lista od Biblioteki, 18.12.2026);
+ * url = strona repozytorium w danym serwisie, logo jako lokalne pliki.
  */
 export const INDEXED_IN_SERVICES: IndexedInService[] = [
-  { name: 'Google Scholar', href: '#google-scholar', logo: 'assets/images/indeksowanie/google-scholar.svg' },
-  { name: 'BASE (Bielefeld Academic Search Engine)', href: '#base', logo: 'assets/images/indeksowanie/base.svg' },
-  { name: 'OpenAIRE', href: '#openaire', logo: 'assets/images/indeksowanie/openaire.svg' },
-  { name: 'OpenDOAR', href: '#opendoar', logo: 'assets/images/indeksowanie/opendoar.svg' },
+  {
+    name: 'Google Scholar',
+    url: 'https://scholar.google.com/scholar?q=site%3Arepozytorium.wsb-nlu.edu.pl',
+    logo: 'assets/images/indexed-in/google-scholar.png',
+  },
+  {
+    name: 'BASE',
+    url: 'https://www.base-search.net/Search/Results?lookfor=repozytorium.wsb-nlu.edu.pl',
+    logo: 'assets/images/indexed-in/base.svg',
+  },
+  {
+    name: 'OpenAIRE',
+    url: 'https://explore.openaire.eu/search/dataprovider'
+      + '?datasourceId=opendoar____::7f7c351ee977c765aa8cd5c7020bc38f',
+    logo: 'assets/images/indexed-in/openaire.png',
+  },
+  {
+    name: 'OpenDOAR',
+    url: 'https://opendoar.ac.uk/repository/2734',
+    logo: 'assets/images/indexed-in/opendoar-jisc.svg',
+    label: 'OpenDOAR',
+  },
 ];
 
 @Component({

@@ -94,9 +94,12 @@
         <ul class="footer-indexed-in-list list-unstyled" aria-labelledby="footer-indexed-in-title">
           @for (service of indexedIn; track service.name) {
             <li>
-              <a [href]="service.href" target="_blank" rel="noopener" class="footer-indexed-in-chip"
+              <a [href]="service.url" target="_blank" rel="noopener noreferrer" class="footer-indexed-in-chip"
                  [attr.title]="service.name">
-                <img [src]="service.logo" [alt]="service.name" height="32" loading="lazy" />
+                <img [src]="service.logo" [alt]="service.label ? '' : service.name" height="32" loading="lazy" />
+                @if (service.label) {
+                  <span>{{ service.label }}</span>
+                }
               </a>
             </li>
           }
