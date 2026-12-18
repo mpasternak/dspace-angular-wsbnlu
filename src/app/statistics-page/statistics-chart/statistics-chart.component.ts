@@ -16,7 +16,6 @@ import { BaseChartComponent } from '../../shared/chart/base-chart.component';
   selector: 'ds-statistics-chart',
   templateUrl: './statistics-chart.component.html',
   styleUrls: ['./statistics-chart.component.scss'],
-  standalone: true,
   imports: [
     BaseChartComponent,
     TranslateModule,

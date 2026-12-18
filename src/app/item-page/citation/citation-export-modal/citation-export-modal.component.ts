@@ -26,7 +26,6 @@ import {
   selector: 'ds-citation-export-modal',
   templateUrl: './citation-export-modal.component.html',
   styleUrls: ['./citation-export-modal.component.scss'],
-  standalone: true,
   imports: [
     AsyncPipe,
     BtnDisabledDirective,

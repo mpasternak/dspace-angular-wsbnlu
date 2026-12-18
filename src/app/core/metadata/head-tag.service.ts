@@ -1,8 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import {
-  PendingTasks,
   Inject,
   Injectable,
+  PendingTasks,
   Renderer2,
   RendererFactory2,
 } from '@angular/core';

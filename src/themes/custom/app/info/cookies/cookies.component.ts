@@ -7,7 +7,6 @@ import { CookiesContentComponent } from '../../../../../app/info/cookies/cookies
   selector: 'ds-themed-cookies',
   styleUrls: ['../../../../../app/info/cookies/cookies.component.scss'],
   templateUrl: '../../../../../app/info/cookies/cookies.component.html',
-  standalone: true,
   imports: [
     CookiesContentComponent,
   ],
