@@ -47,7 +47,7 @@ export interface IndexedInService {
 export const INDEXED_IN_SERVICES: IndexedInService[] = [
   {
     name: 'Google Scholar',
-    url: 'https://scholar.google.com/scholar?q=site%3Arepozytorium.wsb-nlu.edu.pl',
+    url: 'https://scholar.google.com/scholar?q=site%3Adspace.wsb-nlu.edu.pl&hl=pl&scisbd=1',
     logo: 'assets/images/indexed-in/google-scholar.png',
   },
   {
