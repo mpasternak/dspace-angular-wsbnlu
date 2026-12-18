@@ -90,10 +90,26 @@ Raw data: `bench/results/runs.jsonl` (one JSON line per run, top processes inclu
 
 `bench/ssr-check.sh` boots `dist/server/server.mjs` (esbuild) and `dist/server/main.js`
 (webpack) against the public REST API at sandbox.dspace.org and fetches a few pages.
-Both return 200 for `/` and `/home` with the rendered home page, and 404 for an unknown page. On
-a second render the esbuild page contains the same set of `ds-*` components as the webpack page
-(66 kinds). On the first render after boot, the recent-items list was missing in one esbuild run;
-the SSR output there depends on how fast the sandbox answers. `/search` and `/community-list` are
+
+**Correction.** An earlier version of this section said that on a second render the esbuild
+page had the same `ds-*` components as webpack. That was wrong: without the fix below the
+esbuild SSR output was incomplete in every render. On `/home` the recent submissions list stayed
+"Loading recent submissions..." (51 kinds of `ds-*` components against 66 with webpack, 6 of 6
+renders), and an item page had no author list. The cause: the application builder keeps each
+lazy `import()` in the server chunks as a native dynamic import, which Zone.js does not track,
+so Angular counted the page as stable while lazily loaded (themed) components were still
+loading. webpack's `import()` resolved through a promise inside the zone.
+
+**Fix (in this branch):** `bench/esbuild/zone-imports.mjs` runs after `ng build` (part of
+`build:ssr`, 0.08 s) and wraps every `import("./chunk-*.mjs")` of `dist/server` in
+`globalThis.__dspaceZoneImport(...)`, defined in `src/esm-shims.server.ts`: it keeps a Zone.js
+macrotask pending until the module is loaded and resolves through a zone-aware promise (550
+imports in 96 files). A post-build rewrite is a prototype shortcut; a real migration would do
+this at build time (an esbuild plugin through a custom builder) or wait for a fix in Angular.
+
+With the fix, `/home`, an item page and its full view have the same `ds-*` components (66, 67,
+45 kinds) and the same text as the webpack build in 6 of 6 renders; the only difference is the
+stylesheet file name. Both return 404 for an unknown page. `/search` and `/community-list` are
 SSR-excluded by default config and return the CSR shell in both. Not checked: hydration and
 behaviour in a real browser, login, submission, Mirador.
 
@@ -122,7 +138,8 @@ The prototype is committed in this worktree as two commits on `esbuild-bench`.
   * `build:stats` / `analyze`: webpack-bundle-analyzer is not ported. esbuild has
     `--stats-json` with a different format.
 * `package.json` scripts:
-  * `build` and `build:ssr` = `npm run gen:esbuild-assets && ng build …`.
+  * `build` and `build:ssr` = `npm run gen:esbuild-assets && ng build …`; `build:ssr` then
+    runs `node bench/esbuild/zone-imports.mjs dist/server`.
   * `gen:esbuild-assets` = `node bench/esbuild/prebuild.mjs && npm run
     generate:decorator:registries`.
   * `serve:ssr` = `node dist/server/server.mjs`.
@@ -192,6 +209,7 @@ The prototype is committed in this worktree as two commits on `esbuild-bench`.
     `@angular/ssr/node`;
   * first import `src/esm-shims.server.ts`, which defines `globalThis.__dirname/__filename`
     (bundled CJS dependencies such as `pem` read them; without it the server crashes at start);
+    it also defines `globalThis.__dspaceZoneImport` for the SSR fix (see "SSR sanity check");
   * `index.html` → `index.csr.html` (see below).
 
   The remaining `require()` calls work through the `createRequire` banner Angular adds.
