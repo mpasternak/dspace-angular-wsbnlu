@@ -119,5 +119,6 @@ $ds-danger-bg: #{lighten($danger, 30%)} !default;
 
 // Starting this url with a caret (^) allows it to be a relative path based on UI's deployment path
 // See https://github.com/angular/angular-cli/issues/12797#issuecomment-598534241
-$fa-font-path: "/assets/fonts" !default;
+// Font Awesome's own webfonts, bundled by the builder (works under any base href).
+$fa-font-path: "../webfonts" !default;
 
