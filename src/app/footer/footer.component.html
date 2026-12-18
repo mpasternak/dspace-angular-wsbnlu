@@ -87,6 +87,23 @@
       </div>
     </div>
 
+    <!-- Serwisy indeksujące repozytorium -->
+    <div class="row mt-4">
+      <div class="col-12 footer-indexed-in">
+        <h2 class="footer-indexed-in-title text-white" id="footer-indexed-in-title">{{ 'footer.indexed-in' | translate }}</h2>
+        <ul class="footer-indexed-in-list list-unstyled" aria-labelledby="footer-indexed-in-title">
+          @for (service of indexedIn; track service.name) {
+            <li>
+              <a [href]="service.href" target="_blank" rel="noopener" class="footer-indexed-in-chip"
+                 [attr.title]="service.name">
+                <img [src]="service.logo" [alt]="service.name" height="32" loading="lazy" />
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+
     <!-- Copyright centered below -->
     <div class="row mt-3">
       <div class="col-12 text-center">
@@ -103,8 +120,8 @@
             {{ 'footer.iplweb-update' | translate }}
           </a>
           |
-          <a href="https://github.com/iplweb/dspace-turbo-frontend" target="_blank" rel="noopener noreferrer" class="text-white">
-            {{ 'footer.turbo' | translate }}
+          <a href="https://github.com/iplweb/dspace-plain-frontend" target="_blank" rel="noopener noreferrer" class="text-white">
+            {{ 'footer.plain' | translate }}
           </a>
         </p>
       </div>

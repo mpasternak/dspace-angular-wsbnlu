@@ -31,6 +31,26 @@ import {
 
 import { MarkdownViewerComponent } from '../shared/markdown-viewer/markdown-viewer.component';
 
+/**
+ * Serwis indeksujący repozytorium (wiersz „Repozytorium indeksowane w:” w stopce).
+ */
+export interface IndexedInService {
+  name: string;
+  href: string;
+  logo: string;
+}
+
+/**
+ * Serwisy indeksujące WSB-NLU; logo jako lokalne pliki w assets (bez hotlinkowania).
+ * href = strona repozytorium w danym serwisie.
+ */
+export const INDEXED_IN_SERVICES: IndexedInService[] = [
+  { name: 'Google Scholar', href: '#google-scholar', logo: 'assets/images/indeksowanie/google-scholar.svg' },
+  { name: 'BASE (Bielefeld Academic Search Engine)', href: '#base', logo: 'assets/images/indeksowanie/base.svg' },
+  { name: 'OpenAIRE', href: '#openaire', logo: 'assets/images/indeksowanie/openaire.svg' },
+  { name: 'OpenDOAR', href: '#opendoar', logo: 'assets/images/indeksowanie/opendoar.svg' },
+];
+
 @Component({
   selector: 'ds-base-footer',
   styleUrls: ['footer.component.scss'],
@@ -45,6 +65,8 @@ import { MarkdownViewerComponent } from '../shared/markdown-viewer/markdown-view
 })
 export class FooterComponent implements OnInit {
   dateObj: number = Date.now();
+
+  indexedIn: IndexedInService[] = INDEXED_IN_SERVICES;
 
   /**
    * A boolean representing if to show or not the top footer container

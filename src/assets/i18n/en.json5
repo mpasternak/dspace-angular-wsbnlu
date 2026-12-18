@@ -2115,6 +2115,8 @@
   "footer.iplweb-update": "updated by iplweb.pl",
 
   "footer.turbo": "dspace turbo frontend",
+  "footer.plain": "dspace plain frontend",
+  "footer.indexed-in": "Repository indexed in:",
 
   "footer.wsbnlu.university-site": "University Website",
 

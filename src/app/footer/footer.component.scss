@@ -60,6 +60,62 @@
     .btn {
       box-shadow: none;
     }
+
+    .row > div.footer-indexed-in {
+      border-right: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: .75rem 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .footer-indexed-in-title {
+      font-size: .875rem;
+      font-weight: 400;
+      margin: 0;
+    }
+
+    .footer-indexed-in-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: .75rem;
+      margin: 0;
+      // nie dziedziczy min-height list linków
+      min-height: 0;
+    }
+
+    .footer-indexed-in-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 48px;
+      min-width: 120px;
+      padding: 8px 14px;
+      background: #fff;
+      border-radius: 8px;
+      transition: box-shadow .15s ease, transform .15s ease;
+
+      img {
+        display: block;
+        height: 32px;
+        width: auto;
+        max-width: 150px;
+        object-fit: contain;
+      }
+
+      &:hover {
+        box-shadow: 0 0 0 3px var(--bs-secondary, #B68E55);
+      }
+
+      &:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 2px;
+      }
+    }
   }
 }
 
