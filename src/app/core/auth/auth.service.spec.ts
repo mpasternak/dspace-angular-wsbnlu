@@ -63,7 +63,10 @@ import {
 import { AuthRequestService } from './auth-request.service';
 import { AuthMethod } from './models/auth.method';
 import { AuthStatus } from './models/auth-status.model';
-import { AuthTokenInfo } from './models/auth-token-info.model';
+import {
+  AuthTokenInfo,
+  TOKENITEM,
+} from './models/auth-token-info.model';
 import {
   getAuthenticationToken,
   isAuthenticated,
@@ -101,7 +104,7 @@ describe('AuthService test', () => {
     },
   };
 
-  const initialState: any = {
+  let initialState: any = {
     core: {
       auth: {
         authenticated: true,
@@ -162,7 +165,7 @@ describe('AuthService test', () => {
   describe('', () => {
     beforeEach(() => {
       init();
-      initialState.core.auth = authenticatedState;
+      initialState = { core: { auth: authenticatedState } };
       TestBed.configureTestingModule({
         imports: [
           CommonModule,
@@ -283,7 +286,7 @@ describe('AuthService test', () => {
 
     beforeEach(waitForAsync(() => {
       init();
-      initialState.core.auth = authenticatedState;
+      initialState = { core: { auth: authenticatedState } };
       TestBed.configureTestingModule({
         imports: [
           StoreModule.forRoot({ authReducer }, {
@@ -428,6 +431,36 @@ describe('AuthService test', () => {
     it('should save token into storage', () => {
       authService.storeToken(token);
       expect(storage.set).toHaveBeenCalled();
+    });
+
+    describe('the token cookie', () => {
+      afterEach(() => {
+        delete (window as any).nativeWindow;
+      });
+
+      it('should be Secure and SameSite=Lax when the UI is served over https', () => {
+        Object.defineProperty(window, 'nativeWindow', {
+          get: () => ({ location: { protocol: 'https:' } }),
+          configurable: true,
+        });
+        authService.storeToken(token);
+        expect(storage.set).toHaveBeenCalledWith(TOKENITEM, token, jasmine.objectContaining({
+          secure: true,
+          sameSite: 'lax',
+        }));
+      });
+
+      it('should not be Secure when the UI is served over http', () => {
+        Object.defineProperty(window, 'nativeWindow', {
+          get: () => ({ location: { protocol: 'http:' } }),
+          configurable: true,
+        });
+        authService.storeToken(token);
+        expect(storage.set).toHaveBeenCalledWith(TOKENITEM, token, jasmine.objectContaining({
+          secure: false,
+          sameSite: 'lax',
+        }));
+      });
     });
 
     it('should remove token from storage', () => {
@@ -599,7 +632,7 @@ describe('AuthService test', () => {
   describe('when user is not logged in', () => {
     beforeEach(waitForAsync(() => {
       init();
-      initialState.core.auth = unAuthenticatedState;
+      initialState = { core: { auth: unAuthenticatedState } };
       spyOn(authRequest, 'getShortlivedToken').and.returnValue(of(null));
       TestBed.configureTestingModule({
         imports: [
@@ -641,7 +674,7 @@ describe('AuthService test', () => {
   describe('when user is idle', () => {
     beforeEach(waitForAsync(() => {
       init();
-      initialState.core.auth = idleState;
+      initialState = { core: { auth: idleState } };
       TestBed.configureTestingModule({
         imports: [
           StoreModule.forRoot({ authReducer }, {
