@@ -1,3 +1,5 @@
+@import 'src/styles/_variables.scss';
+@import 'src/styles/_mixins.scss';
 ds-claimed-task-actions-loader:empty {
   margin: 0 !important;  // make sure actions that don't load don't cause margins to stack
 }

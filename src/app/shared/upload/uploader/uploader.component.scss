@@ -1,3 +1,5 @@
+@import 'src/styles/_variables.scss';
+@import 'src/styles/_mixins.scss';
 .ds-base-drop-zone {
   border: 2px dashed var(--bs-gray-600);
 }

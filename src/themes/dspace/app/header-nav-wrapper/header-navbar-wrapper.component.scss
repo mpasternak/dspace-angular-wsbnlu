@@ -1,3 +1,5 @@
+@import 'src/styles/_variables.scss';
+@import 'src/styles/_mixins.scss';
 :host {
   --ds-header-navbar-border-bottom-style: solid var(--ds-header-navbar-border-bottom-height) var(--ds-header-navbar-border-bottom-color);
   --ds-expandable-navbar-border-top-style: solid var(--ds-expandable-navbar-border-top-height) var(--ds-expandable-navbar-border-top-color);

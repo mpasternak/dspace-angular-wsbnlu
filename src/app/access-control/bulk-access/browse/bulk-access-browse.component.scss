@@ -1,3 +1,5 @@
+@import 'src/styles/_variables.scss';
+@import 'src/styles/_mixins.scss';
 .bulk-access-search {
     margin-right: calc(var(--bs-gutter-x, 1.5rem) / -2);
     margin-left: calc(var(--bs-gutter-x, 1.5rem) / -2);

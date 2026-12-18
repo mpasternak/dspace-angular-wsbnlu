@@ -1,3 +1,5 @@
+@import 'src/styles/_variables.scss';
+@import 'src/styles/_mixins.scss';
 .btn {
     min-width: var(--ds-edit-item-button-min-width);
 }

@@ -1,3 +1,5 @@
+@import 'src/styles/_variables.scss';
+@import 'src/styles/_mixins.scss';
 .ds-success {
   background-color: var(--ds-success-bg);
   border: 1px solid var(--bs-success);
