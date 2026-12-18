@@ -78,7 +78,15 @@ const LAZY_OREJIME = new InjectionToken<Promise<any>>(
   'Lazily loaded Orejime',
   {
     providedIn: 'root',
-    factory: async () => (await import('orejime/dist/orejime')),
+    // A CommonJS bundle: with esbuild, init() is one or two "default"s down.
+    factory: async () => {
+      const orejime: any = await import('orejime/dist/orejime');
+      const found = [orejime, orejime?.default, orejime?.default?.default].find((m) => typeof m?.init === 'function');
+      if (!found) {
+        throw new Error('orejime/dist/orejime: no init() found');
+      }
+      return found;
+    },
   },
 );
 
