@@ -15,15 +15,9 @@
       "prefix": "ds",
       "architect": {
         "build": {
-          "builder": "@angular-builders/custom-webpack:browser",
+          "builder": "@angular/build:application",
           "options": {
             "preserveSymlinks": true,
-            "customWebpackConfig": {
-              "path": "./webpack/webpack.browser.ts",
-              "mergeStrategies": {
-                "loaders": "prepend"
-              }
-            },
             "allowedCommonJsDependencies": [
               "cerialize",
               "core-js",
@@ -32,15 +26,49 @@
               "uuid",
               "zone.js"
             ],
-            "outputPath": "dist/browser",
+            "outputPath": "dist",
             "index": "src/index.html",
-            "main": "src/main.browser.ts",
-            "polyfills": "src/polyfills.ts",
+            "browser": "src/main.browser.ts",
+            "server": "src/main.server.ts",
+            "ssr": {
+              "entry": "server.ts"
+            },
+            "polyfills": [
+              "src/polyfills.ts"
+            ],
             "tsConfig": "tsconfig.app.json",
             "aot": true,
             "assets": [
-              "src/assets",
-              "src/robots.txt"
+              {
+                "glob": "**/*",
+                "input": "src/assets",
+                "output": "assets"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/@fortawesome/fontawesome-free/webfonts",
+                "output": "assets/fonts"
+              },
+              {
+                "glob": "**/*",
+                "input": "src/themes/custom/assets",
+                "output": "assets/custom"
+              },
+              {
+                "glob": "**/*",
+                "input": "src/themes/dspace/assets",
+                "output": "assets/dspace"
+              },
+              {
+                "glob": "robots.txt.ejs",
+                "input": "src",
+                "output": "assets"
+              },
+              {
+                "glob": "**/*",
+                "input": ".esbuild-gen/assets",
+                "output": "assets"
+              }
             ],
             "styles": [
               "src/styles/startup.scss",
@@ -63,14 +91,30 @@
               "node_modules/leaflet.markercluster/dist/MarkerCluster.Default.css",
               "node_modules/leaflet.markercluster/dist/MarkerCluster.css"
             ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "."
+              ],
+              "sass": {
+                "silenceDeprecations": [
+                  "import",
+                  "color-functions",
+                  "mixed-decls",
+                  "global-builtin"
+                ]
+              }
+            },
             "scripts": [],
-            "baseHref": "/"
+            "baseHref": "/",
+            "define": {
+              "process.env.languageHashes": "{\"ar.json5\":\"da3fd3da378052cb905269bc11e10c6c\",\"bn.json5\":\"4f78aacb7748b91b6751e6fd7f457a75\",\"ca.json5\":\"72764596d4fad2f8de0062a7483af254\",\"cs.json5\":\"007b2b86807179131353c51b1243ab42\",\"de.json5\":\"3274c81b479f58323f6d88a04eb85efe\",\"el.json5\":\"7db8491155379254a7cba0799cca82d0\",\"en.json5\":\"cbfa332457cb00ba07ae233760eba320\",\"es.json5\":\"dd4a50f8dc5290befa3616ae06a66421\",\"fa.json5\":\"370d06cff2b59eae301e1cb442b23fa2\",\"fi.json5\":\"a537f46c059073b893cb9d6880f90892\",\"fr.json5\":\"11c3aed931b3d77f2a256d772fda5b21\",\"gd.json5\":\"7801e5f0743d9cd6338f7c7a2d03e9a5\",\"gu.json5\":\"acbc1062c1687e240fd574c4d6ba1020\",\"hi.json5\":\"4a5b7a45e980125a6dda009e16ba8d20\",\"hu.json5\":\"0490a8399aca868edd160c369313588e\",\"it.json5\":\"f7aef3d7a4568a7f268204015f908388\",\"ja.json5\":\"7773082e9f0083f3eeaa2b1208f9f935\",\"kk.json5\":\"75099a9fbdb5d8f21e4622ece8902e6d\",\"lv.json5\":\"db91505eace62380a82490e1b9810a94\",\"ml.json5\":\"9bec76e7b1f52bfe1ea578b63eba5a18\",\"mr.json5\":\"be00d606185bc8b7f777a8c31c70a759\",\"nl.json5\":\"689ef4df60ebc72d5c53aa5558ffcb05\",\"od.json5\":\"ed80c84bff6b2b0b11049992cd63982e\",\"pl.json5\":\"720d22f3e0d51290cc18edee97bec1f9\",\"pt-BR.json5\":\"d741b59366303f67ac79af05ac45e12a\",\"pt-PT.json5\":\"0354fc39ae9a3045abf8d3ab683d8808\",\"ru.json5\":\"66038cfdfde183f137242a3c11366747\",\"sr-cyr.json5\":\"efb60491496eff35cf0dadc0e09cd297\",\"sr-lat.json5\":\"35ff78c420aab3e08c10702960caf08b\",\"sv.json5\":\"3e2d89553b0af725a944074b7e9d909a\",\"sw.json5\":\"c6de8f8841c70d985764bacce576e28f\",\"ta.json5\":\"c88b227487473071777a33ab49d1279a\",\"te.json5\":\"4398f99d651506dc6cdba8fe84a7cbe7\",\"tr.json5\":\"632ce17c40a37d904f49383c4c668f23\",\"uk.json5\":\"6a09b06c94eaed78d6a8916108c1102d\",\"vi.json5\":\"863f4e027109f9447924e5f53cce1185\",\"zh-TW.json5\":\"b0f2dc4e24529aa8c9055f6350fad3be\"}",
+              "process.env.themeLanguages": "{\"custom\":[\"en\"]}"
+            },
+            "prerender": false
           },
           "configurations": {
             "development": {
-              "buildOptimizer": false,
               "optimization": false,
-              "vendorChunk": true,
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true
@@ -89,10 +133,7 @@
               "optimization": true,
               "outputHashing": "all",
               "namedChunks": false,
-              "aot": true,
               "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
               "budgets": [
                 {
                   "type": "initial",
@@ -106,12 +147,13 @@
                 }
               ]
             }
-          }
+          },
+          "defaultConfiguration": "production"
         },
         "serve": {
-          "builder": "@angular-builders/custom-webpack:dev-server",
+          "builder": "@angular/build:dev-server",
           "options": {
-            "buildTarget": "dspace-angular:build",
+            "buildTarget": "dspace-angular:build:development",
             "port": 4000
           },
           "configurations": {
@@ -182,67 +224,6 @@
             "production": {
               "devServerTarget": "dspace-angular:serve:production"
             }
-          }
-        },
-        "server": {
-          "builder": "@angular-builders/custom-webpack:server",
-          "options": {
-            "customWebpackConfig": {
-              "path": "./webpack/webpack.prod.ts",
-              "mergeStrategies": {
-                "loaders": "prepend"
-              }
-            },
-            "outputPath": "dist/server",
-            "main": "server.ts",
-            "tsConfig": "tsconfig.server.json"
-          },
-          "configurations": {
-            "development": {
-              "sourceMap": true,
-              "optimization": false
-            },
-            "production": {
-              "sourceMap": false,
-              "optimization": true,
-              "fileReplacements": [
-                {
-                  "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.production.ts"
-                },
-                {
-                  "replace": "src/config/store/devtools.ts",
-                  "with": "src/config/store/devtools.prod.ts"
-                }
-              ]
-            }
-          }
-        },
-        "serve-ssr": {
-          "builder": "@angular-devkit/build-angular:ssr-dev-server",
-          "options": {
-            "buildTarget": "dspace-angular:build",
-            "serverTarget": "dspace-angular:server",
-            "port": 4000
-          },
-          "configurations": {
-            "production": {
-              "buildTarget": "dspace-angular:build:production",
-              "serverTarget": "dspace-angular:server:production"
-            }
-          }
-        },
-        "prerender": {
-          "builder": "@angular-devkit/build-angular:prerender",
-          "options": {
-            "buildTarget": "dspace-angular:build:production",
-            "serverTarget": "dspace-angular:server:production",
-            "routes": [
-              "/"
-            ]
-          },
-          "configurations": {
-            "production": {}
           }
         },
         "cypress-run": {
