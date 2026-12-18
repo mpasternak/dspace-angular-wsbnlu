@@ -52,7 +52,9 @@ export class FooterComponent implements OnInit {
   indexedIn: IndexedInService[] = [
     {
       name: 'Google Scholar',
-      url: 'https://scholar.google.com/scholar?q=site%3Arepozytorium.wsb-nlu.edu.pl',
+      // Scholar ma rekordy pod starą domeną (dspace. → 301 na repozytorium.)
+      // scisbd=1: od najnowszych (Scholar pokazuje wtedy rekordy z ostatniego roku)
+      url: 'https://scholar.google.com/scholar?q=site%3Adspace.wsb-nlu.edu.pl&hl=pl&scisbd=1',
       logo: 'assets/images/indexed-in/google-scholar.png',
     },
     {
