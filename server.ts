@@ -14,14 +14,15 @@
  * from your application's main.server.ts file, as seen below with the
  * import for `ngExpressEngine`.
  */
+import './src/esm-shims.server';
 import 'reflect-metadata';
 import 'zone.js/node';
 
 /* eslint-disable import/no-namespace */
-import * as morgan from 'morgan';
+import morgan from 'morgan';
 import express from 'express';
 import * as ejs from 'ejs';
-import * as compression from 'compression';
+import compression from 'compression';
 import expressStaticGzip from 'express-static-gzip';
 import { LRUCache } from 'lru-cache';
 import { isbot } from 'isbot';
@@ -50,7 +51,10 @@ import { extendEnvironmentWithAppConfig } from './src/config/config.util';
 import { ServerHashedFileMapping } from './src/modules/dynamic-hash/hashed-file-mapping.server';
 import { logStartupMessage } from './startup-message';
 import { TOKENITEM } from '@dspace/core/auth/models/auth-token-info.model';
-import { CommonEngine } from '@angular/ssr/node';
+import {
+  CommonEngine,
+  isMainModule,
+} from '@angular/ssr/node';
 import { APP_BASE_HREF } from '@angular/common';
 import {
   REQUEST,
@@ -65,12 +69,14 @@ const DIST_FOLDER = join(process.cwd(), 'dist/browser');
 // Set path fir IIIF viewer.
 const IIIF_VIEWER = join(process.cwd(), 'dist/iiif');
 
-const indexHtml = join(DIST_FOLDER, 'index.html');
+// The application builder names the browser index index.csr.html when SSR is enabled.
+const INDEX_FILE = 'index.csr.html';
+const indexHtml = join(DIST_FOLDER, INDEX_FILE);
 
 const cookieParser = require('cookie-parser');
 
 const configJson = join(DIST_FOLDER, 'assets/config.json');
-const hashedFileMapping = new ServerHashedFileMapping(DIST_FOLDER, 'index.html');
+const hashedFileMapping = new ServerHashedFileMapping(DIST_FOLDER, INDEX_FILE);
 const appConfig: AppConfig = buildAppConfig(configJson, hashedFileMapping);
 appConfig.themes.forEach(themeConfig => hashedFileMapping.addThemeStyle(themeConfig.name, themeConfig.prefetch));
 hashedFileMapping.save();
@@ -693,10 +699,7 @@ function healthCheck(req, res) {
 // Webpack will replace 'require' with '__webpack_require__'
 // '__non_webpack_require__' is a proxy to Node 'require'
 // The below code is to ensure that the server is run only when not requiring the bundle.
-declare const __non_webpack_require__: NodeRequire;
-const mainModule = __non_webpack_require__.main;
-const moduleFilename = (mainModule && mainModule.filename) || '';
-if (moduleFilename === __filename || moduleFilename.includes('iisnode')) {
+if (isMainModule(import.meta.url) || process.argv[1]?.includes('iisnode')) {
   start();
 }
 
