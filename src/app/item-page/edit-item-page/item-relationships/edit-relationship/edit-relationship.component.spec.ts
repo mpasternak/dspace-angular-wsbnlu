@@ -1,4 +1,4 @@
-// eslint-disable-next-line max-classes-per-file
+/* eslint-disable max-classes-per-file */
 import {
   Component,
   NO_ERRORS_SCHEMA,
@@ -241,13 +241,11 @@ describe('EditRelationshipComponent', () => {
 @Component({
   selector: 'ds-virtual-metadata',
   template: ``,
-  standalone: true,
 })
 class MockVirtualMetadataComponent {}
 
 @Component({
   selector: 'ds-listable-object-component-loader',
   template: ``,
-  standalone: true,
 })
 export class MockListableObjectComponentLoaderComponent {}

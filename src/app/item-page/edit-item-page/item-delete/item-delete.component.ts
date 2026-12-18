@@ -1,4 +1,4 @@
-// eslint-disable-next-line max-classes-per-file
+/* eslint-disable max-classes-per-file */
 import { AsyncPipe } from '@angular/common';
 import {
   Component,
@@ -106,7 +106,6 @@ class RelationshipDTO {
     TranslateModule,
     VarDirective,
   ],
-  standalone: true,
 })
 /**
  * Component responsible for rendering the item delete page

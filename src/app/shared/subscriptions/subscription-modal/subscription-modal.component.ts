@@ -59,7 +59,6 @@ import { SubscriptionsDataService } from '../subscriptions-data.service';
   selector: 'ds-subscription-modal',
   templateUrl: './subscription-modal.component.html',
   styleUrls: ['./subscription-modal.component.scss'],
-  standalone: true,
   imports: [
     AlertComponent,
     AsyncPipe,
@@ -98,11 +97,6 @@ export class SubscriptionModalComponent implements OnInit {
   public processing$ = new BehaviorSubject<boolean>(false);
 
   /**
-   * If true, show a message explaining how to delete a subscription
-   */
-  public showDeleteInfo$ = new BehaviorSubject<boolean>(false);
-
-  /**
    * Reactive form group that will be used to add/edit subscriptions
    */
   subscriptionForm: UntypedFormGroup;
@@ -123,7 +117,7 @@ export class SubscriptionModalComponent implements OnInit {
   frequencyDefaultValues = ['D', 'W', 'M'];
 
   /**
-   * True if form status has changed and at least one frequency is checked
+    * True if form status has changed and submit action is valid
    */
   isValid = false;
   /**
@@ -150,7 +144,10 @@ export class SubscriptionModalComponent implements OnInit {
     this.authService.getAuthenticatedUserFromStore().pipe(
       take(1),
       map((ePerson) => ePerson.uuid),
-      shareReplay({ refCount: false }),  // todo: check if this is ok
+      shareReplay({
+        bufferSize: 1,
+        refCount: false,
+      }),
     ).subscribe((ePersonId: string) => {
       this.ePersonId = ePersonId;
       if (isNotEmpty(this.subscription)) {
@@ -165,7 +162,10 @@ export class SubscriptionModalComponent implements OnInit {
       for (const f of this.frequencyDefaultValues) {
         anyFrequencySelected = anyFrequencySelected || newValue.content.frequencies[f];
       }
-      this.isValid = anyFrequencySelected;
+      const hasExistingSubscription = this.subscriptionDefaultTypes.some(
+        (t) => isNotEmpty(newValue[t]?.subscriptionId),
+      );
+      this.isValid = anyFrequencySelected || hasExistingSubscription;
     });
   }
 
@@ -213,7 +213,6 @@ export class SubscriptionModalComponent implements OnInit {
     ).subscribe({
       next: (res: PaginatedList<Subscription>) => {
         if (res.pageInfo.totalElements > 0) {
-          this.showDeleteInfo$.next(true);
           for (const subscription of res.page) {
             const type = subscription.subscriptionType;
             const subscriptionGroup: UntypedFormGroup = this.subscriptionForm.get(type) as UntypedFormGroup;
@@ -241,6 +240,7 @@ export class SubscriptionModalComponent implements OnInit {
     const subscriptionTypes: string[] = Object.keys(this.subscriptionForm.controls);
     const subscriptionsToBeCreated = [];
     const subscriptionsToBeUpdated = [];
+    const subscriptionsToBeDeleted = [];
 
     subscriptionTypes.forEach((subscriptionType: string) => {
       const subscriptionGroup: UntypedFormGroup = this.subscriptionForm.controls[subscriptionType] as UntypedFormGroup;
@@ -250,9 +250,10 @@ export class SubscriptionModalComponent implements OnInit {
           subscriptionType,
           subscriptionGroup.controls.frequencies as UntypedFormGroup,
         );
-
-        if (isNotEmpty(body.id)) {
+        if (isNotEmpty(body.id) && isNotEmpty(body.subscriptionParameterList)) {
           subscriptionsToBeUpdated.push(body);
+        } else if (isNotEmpty(body.id) && !isNotEmpty(body.subscriptionParameterList)) {
+          subscriptionsToBeDeleted.push(body);
         } else if (isNotEmpty(body.subscriptionParameterList)) {
           subscriptionsToBeCreated.push(body);
         }
@@ -295,6 +296,23 @@ export class SubscriptionModalComponent implements OnInit {
             }
           } else {
             this.notificationsService.error(null, this.translate.instant('subscriptions.modal.update.error'));
+          }
+        }),
+      ));
+    }
+
+    if (isNotEmpty(subscriptionsToBeDeleted)) {
+      toBeProcessed.push(from(subscriptionsToBeDeleted).pipe(
+        mergeMap((subscriptionBody: any) => {
+          return this.subscriptionService.deleteSubscription(subscriptionBody.id).pipe(
+            getFirstCompletedRemoteData(),
+          );
+        }),
+        tap((res: any) => {
+          if (res.hasSucceeded) {
+            this.notificationsService.success(null, this.translate.instant('subscriptions.modal.delete.success'));
+          } else {
+            this.notificationsService.error(null, this.translate.instant('subscriptions.modal.delete.error'));
           }
         }),
       ));

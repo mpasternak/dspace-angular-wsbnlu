@@ -8,7 +8,9 @@ import {
   OnDestroy,
   OnInit,
   PLATFORM_ID,
+  SecurityContext,
 } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { wktToGeoJSON } from '@terraformer/wkt';
@@ -31,7 +33,6 @@ import { GeospatialMapDetail } from './models/geospatial-map-detail.model';
   selector: 'ds-geospatial-map',
   templateUrl: './geospatial-map.component.html',
   styleUrls: ['./geospatial-map.component.scss'],
-  standalone: true,
 })
 /**
  * Component to draw points and polygons on a tiled map using leaflet.js
@@ -101,6 +102,7 @@ export class GeospatialMapComponent implements AfterViewInit, OnInit, OnDestroy 
   constructor(private elRef: ElementRef,
               @Inject(PLATFORM_ID) private platformId: string,
               private router: Router,
+              protected sanitizer: DomSanitizer,
               private translateService: TranslateService) {
   }
 
@@ -135,6 +137,7 @@ export class GeospatialMapComponent implements AfterViewInit, OnInit, OnDestroy 
    */
   private initMap(): void {
     // 'Import' leaflet packages in a browser-mode-only way to avoid issues with SSR
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const L = require('leaflet'); require('leaflet.markercluster'); require('leaflet-providers');
 
     // Set better default icons
@@ -153,13 +156,19 @@ export class GeospatialMapComponent implements AfterViewInit, OnInit, OnDestroy 
     this.map = L.map(el, {
       center: this.DEFAULT_CENTRE_POINT,
       zoom: 11,
+      worldCopyJump: true,
+      maxBoundsViscosity: 1.0,
+      maxBounds: [
+        [-85, -Infinity],
+        [85, Infinity],
+      ],
     });
     const tileProviders = environment.geospatialMapViewer.tileProviders;
     for (let i = 0; i < tileProviders.length; i++) {
       // Add tiles to the map
       const tiles = L.tileLayer.provider(tileProviders[i], {
         maxZoom: 18,
-        minZoom: 3,
+        minZoom: 1,
       });
       tiles.addTo(this.map);
     }
@@ -256,7 +265,7 @@ export class GeospatialMapComponent implements AfterViewInit, OnInit, OnDestroy 
     if (isEmpty(points)) {
       this.map.setZoom(1);
       const marker = new L.marker(this.DEFAULT_CENTRE_POINT, { opacity: 0 });
-      marker.bindTooltip('<span class="fs-4 no-results-tooltip">' + this.translateService.instant('search.results.geospatial-map.empty') + '</span>', { permanent: true, offset: [0, 0], direction: 'top' });
+      marker.bindTooltip('<span class="fs-4 no-results-tooltip">' + this.sanitizer.sanitize(SecurityContext.HTML, this.translateService.instant('search.results.geospatial-map.empty')) + '</span>', { permanent: true, offset: [0, 0], direction: 'top' });
       this.map.addLayer(marker);
       return;
     }
@@ -270,7 +279,7 @@ export class GeospatialMapComponent implements AfterViewInit, OnInit, OnDestroy 
       // Basic tooltip here just shows label and count
       const marker = L.marker([latitude, longitude], {
         icon: new L.Icon.Default(),
-      }).bindTooltip(point.label + '<br/>(' + point.count + ' ' + this.translateService.instant('browse.metadata.map.count.items')
+      }).bindTooltip(point.label + '<br/>(' + point.count + ' ' + this.sanitizer.sanitize(SecurityContext.HTML, this.translateService.instant('browse.metadata.map.count.items'))
         + ')', {
         permanent: false,
         direction: 'top',
@@ -305,7 +314,7 @@ export class GeospatialMapComponent implements AfterViewInit, OnInit, OnDestroy 
       points.forEach(point => {
         const marker = L.marker([point.latitude, point.longitude], {
           icon: new L.Icon.Default(),
-        }).bindTooltip(point.title, {
+        }).bindTooltip(this.sanitizer.sanitize(SecurityContext.HTML, point.title), {
           permanent: false,
           direction: 'top',
         }).on('click', () => {
@@ -320,7 +329,7 @@ export class GeospatialMapComponent implements AfterViewInit, OnInit, OnDestroy 
       // If there are no points to draw, instead zoom out and show a tooltip
       this.map.setZoom(1);
       const marker = new L.marker(this.DEFAULT_CENTRE_POINT, { opacity: 0 });
-      marker.bindTooltip('<span class="fs-4 no-results-tooltip">' + this.translateService.instant('search.results.geospatial-map.empty') + '</span>', { permanent: true, offset: [0, 0], direction: 'top' });
+      marker.bindTooltip('<span class="fs-4 no-results-tooltip">' + this.sanitizer.sanitize(SecurityContext.HTML, this.translateService.instant('search.results.geospatial-map.empty')) + '</span>', { permanent: true, offset: [0, 0], direction: 'top' });
       this.map.addLayer(marker);
     }
   }
