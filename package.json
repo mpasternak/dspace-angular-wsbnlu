@@ -17,7 +17,7 @@
     "build": "npm run gen:esbuild-assets && ng build --configuration development",
     "build:stats": "ng build --stats-json",
     "build:prod": "cross-env NODE_ENV=production npm run build:ssr",
-    "build:ssr": "npm run gen:esbuild-assets && ng build --configuration production",
+    "build:ssr": "npm run gen:esbuild-assets && ng build --configuration production && node scripts/esbuild/zone-imports.mjs dist/server",
     "build:lint": "rimraf --glob 'lint/dist/**/*.js' 'lint/dist/**/*.js.map' && tsc -b lint/tsconfig.json",
     "test": "ng test --source-map=true --watch=false --configuration test",
     "test:watch": "ng test --source-map=true --watch=true --configuration test",
