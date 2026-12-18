@@ -25,6 +25,15 @@ import { FeatureID } from '../core/data/feature-authorization/feature-id';
 import { OrejimeService } from '../shared/cookies/orejime.service';
 import { hasValue } from '../shared/empty.util';
 
+/** Serwis indeksujący repozytorium, pokazywany w stopce jako logo z linkiem. */
+export interface IndexedInService {
+  name: string;
+  url: string;
+  logo: string;
+  /** Napis obok logo, gdy logo nie zawiera nazwy serwisu. */
+  label?: string;
+}
+
 @Component({
   selector: 'ds-base-footer',
   styleUrls: ['footer.component.scss'],
@@ -38,6 +47,32 @@ import { hasValue } from '../shared/empty.util';
 })
 export class FooterComponent implements OnInit {
   dateObj: number = Date.now();
+
+  /** Serwisy indeksujące repozytorium WSB-NLU (lista od Biblioteki, 18.12.2026). */
+  indexedIn: IndexedInService[] = [
+    {
+      name: 'Google Scholar',
+      url: 'https://scholar.google.com/scholar?q=site%3Arepozytorium.wsb-nlu.edu.pl',
+      logo: 'assets/images/indexed-in/google-scholar.png',
+    },
+    {
+      name: 'BASE',
+      url: 'https://www.base-search.net/Search/Results?lookfor=repozytorium.wsb-nlu.edu.pl',
+      logo: 'assets/images/indexed-in/base.svg',
+    },
+    {
+      name: 'OpenAIRE',
+      url: 'https://explore.openaire.eu/search/dataprovider'
+        + '?datasourceId=opendoar____::7f7c351ee977c765aa8cd5c7020bc38f',
+      logo: 'assets/images/indexed-in/openaire.png',
+    },
+    {
+      name: 'OpenDOAR',
+      url: 'https://opendoar.ac.uk/repository/2734',
+      logo: 'assets/images/indexed-in/opendoar-jisc.svg',
+      label: 'OpenDOAR',
+    },
+  ];
 
   showCookieSettings = false;
   showPrivacyPolicy: boolean;

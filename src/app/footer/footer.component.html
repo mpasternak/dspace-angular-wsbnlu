@@ -87,6 +87,26 @@
       </div>
     </div>
 
+    <!-- Serwisy indeksujące repozytorium -->
+    <div class="row mt-4">
+      <div class="col-12 footer-indexed-in">
+        <p class="text-white footer-indexed-in-label">{{ 'footer.wsbnlu.indexed-in' | translate }}</p>
+        <ul class="list-unstyled footer-indexed-in-list">
+          @for (service of indexedIn; track service.name) {
+            <li>
+              <a [href]="service.url" target="_blank" rel="noopener noreferrer"
+                 [attr.title]="service.name" class="footer-indexed-in-chip">
+                <img [src]="service.logo" [alt]="service.name" height="32" loading="lazy" />
+                @if (service.label) {
+                  <span>{{ service.label }}</span>
+                }
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+
     <!-- Copyright centered below -->
     <div class="row mt-3">
       <div class="col-12 text-center">
